@@ -1,0 +1,548 @@
+{
+  "info": {
+    "name": "CV Service - tests API",
+    "description": "Tests du CV Service (port 8082). Lancer le dossier dans l'ordre (Collection Runner). Pour passer par la Gateway, mettre baseUrl = http://localhost:8080.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('runId')) { pm.collectionVariables.set('runId', Date.now().toString()); }"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "cvId",
+      "value": ""
+    },
+    {
+      "key": "runId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Santé du service (Actuator)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "actuator",
+            "health"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('status UP', () => pm.expect(pm.response.json().status).to.eql('UP'));",
+              "pm.test('moteur PDF UP', () => pm.expect(pm.response.json().components.pdfEngine.status).to.eql('UP'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Créer un CV (201 + Location)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cvs",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cvs"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": 4,\n  \"title\": \"CV Data Scientist {{runId}}\",\n  \"summary\": \"Étudiant ingénieur passionné par la data\",\n  \"education\": \"ESPRIT - Cycle ingénieur\",\n  \"experience\": \"Stage BI - 4 mois\",\n  \"languages\": \"Français, Arabe, Anglais\",\n  \"skills\": [\n    {\n      \"skillName\": \"Python\",\n      \"level\": \"ADVANCED\"\n    },\n    {\n      \"skillName\": \"SQL\",\n      \"level\": \"ADVANCED\"\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.test('en-tête Location présent', () => pm.expect(pm.response.headers.get('Location')).to.match(/^\\/api\\/cvs\\/\\d+$/));",
+              "const cv = pm.response.json();",
+              "pm.test('corps conforme', () => { pm.expect(cv.id).to.be.a('number'); pm.expect(cv.studentId).to.eql(4); pm.expect(cv.skills).to.have.length(2); });",
+              "pm.collectionVariables.set('cvId', cv.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Consulter le CV (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cvs/{{cvId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cvs",
+            "{{cvId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Content-Type JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('id attendu', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('cvId'))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Lister les CV d'un étudiant (contrat d'équipe)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cvs/student/4",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cvs",
+            "student",
+            "4"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('tableau non vide', () => pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Lister avec filtre ?studentId=4",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cvs?studentId=4",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cvs"
+          ],
+          "query": [
+            {
+              "key": "studentId",
+              "value": "4"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('tous les CV sont ceux de l étudiant 4', () => pm.response.json().forEach(cv => pm.expect(cv.studentId).to.eql(4)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - PUT : remplacer le CV (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cvs/{{cvId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cvs",
+            "{{cvId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"CV Data Scientist {{runId}}\",\n  \"summary\": \"Résumé remplacé\",\n  \"education\": \"ESPRIT\",\n  \"languages\": \"Français, Anglais\",\n  \"skills\": [\n    {\n      \"skillName\": \"Python\",\n      \"level\": \"EXPERT\"\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('une seule compétence', () => pm.expect(pm.response.json().skills).to.have.length(1));",
+              "pm.test('experience remise à vide (PUT remplace tout)', () => pm.expect(pm.response.json().experience).to.be.null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - PATCH : modification partielle (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cvs/{{cvId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cvs",
+            "{{cvId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"summary\": \"Résumé modifié par PATCH\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('résumé modifié', () => pm.expect(pm.response.json().summary).to.eql('Résumé modifié par PATCH'));",
+              "pm.test('formation inchangée', () => pm.expect(pm.response.json().education).to.eql('ESPRIT'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Télécharger le PDF (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cvs/{{cvId}}/download",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cvs",
+            "{{cvId}}",
+            "download"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Content-Type PDF', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'));",
+              "pm.test('Content-Disposition attachment', () => pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Doublon de titre (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cvs",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cvs"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": 4,\n  \"title\": \"CV Data Scientist {{runId}}\",\n  \"summary\": \"Étudiant ingénieur passionné par la data\",\n  \"education\": \"ESPRIT - Cycle ingénieur\",\n  \"experience\": \"Stage BI - 4 mois\",\n  \"languages\": \"Français, Arabe, Anglais\",\n  \"skills\": [\n    {\n      \"skillName\": \"Python\",\n      \"level\": \"ADVANCED\"\n    },\n    {\n      \"skillName\": \"SQL\",\n      \"level\": \"ADVANCED\"\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+              "pm.test('format Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+              "pm.test('status dans le corps', () => pm.expect(pm.response.json().status).to.eql(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Données invalides (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cvs",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cvs"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": -1,\n  \"title\": \"   \",\n  \"skills\": [\n    {\n      \"skillName\": \"\",\n      \"level\": \"ADVANCED\"\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+              "pm.test('champs fautifs listés', () => pm.expect(pm.response.json().errors).to.be.an('object'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Niveau de compétence inconnu (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cvs",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cvs"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": 4,\n  \"title\": \"CV niveau invalide {{runId}}\",\n  \"skills\": [\n    {\n      \"skillName\": \"Java\",\n      \"level\": \"GENIUS\"\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Identifiant non numérique (400)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cvs/abc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cvs",
+            "abc"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - CV inexistant (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cvs/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cvs",
+            "999999"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+              "pm.test('Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+              "pm.test('pas de stack trace', () => pm.expect(pm.response.text()).to.not.include('Exception'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Supprimer le CV (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cvs/{{cvId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cvs",
+            "{{cvId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 No Content', () => pm.response.to.have.status(204));",
+              "pm.test('corps vide', () => pm.expect(pm.response.text()).to.eql(''));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Supprimer à nouveau (404)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cvs/{{cvId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cvs",
+            "{{cvId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
