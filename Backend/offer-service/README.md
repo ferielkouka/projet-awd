@@ -1,0 +1,43 @@
+# Offer Service
+
+Microservice de gestion des offres de stage et d'emploi (StudHire / JobConnect).
+
+| Élément | Valeur |
+|---|---|
+| `spring.application.name` | `offer-service` |
+| Port | `8084` |
+| Base PostgreSQL | `offer_db` (utilisateur `postgres`) |
+| Route via la Gateway | `/api/offers/**` |
+| Swagger UI | http://localhost:8084/swagger-ui/index.html |
+
+## Prérequis
+- Java 17, PostgreSQL (port 5432) avec une base `offer_db` créée
+- Serveur Eureka démarré (`Backend/eureka-server`, port 8761)
+- Variable d'environnement `DB_PASSWORD` = mot de passe de l'utilisateur `postgres`
+
+## Lancement
+1. Démarrer `EurekaServerApplication`.
+2. Démarrer `OfferServiceApplication` (avec `DB_PASSWORD` défini).
+3. Vérifier `OFFER-SERVICE` en **UP** sur http://localhost:8761.
+
+Les tables `offers` et `offer_required_skills` sont créées automatiquement (`ddl-auto=update`).
+Des offres de démonstration sont insérées au premier lancement (`offer.seed.enabled=true`).
+
+## Endpoints
+| Méthode | Endpoint | Description |
+|---|---|---|
+| POST | `/api/offers` | Publier une offre (201) |
+| GET | `/api/offers` | Lister les offres visibles (ACTIVE, date limite non dépassée) |
+| GET | `/api/offers/{id}` | Détails d'une offre |
+| PUT | `/api/offers/{id}` | Modifier une offre |
+| PUT | `/api/offers/{id}/close` | Clôturer une offre (statut CLOSED) |
+| DELETE | `/api/offers/{id}` | Supprimer une offre (204) |
+| GET | `/api/offers/search` | Filtrer : `type`, `domain`, `location`, `skill`, `educationLevel`, `keyword` |
+| GET | `/api/offers/company/{companyId}` | Offres d'une entreprise (tous statuts) |
+
+Entité `Offer` : id, companyId, title, description, type (`INTERNSHIP` / `JOB`), domain, location,
+requiredSkills, educationLevel, salary, publicationDate, deadline, status (`ACTIVE` / `CLOSED` / `ARCHIVED`).
+`companyId` est une simple référence vers Company Service (pas de clé étrangère SQL).
+
+## Tests Postman
+Importer `Offer-Service.postman_collection.json` (variable `baseUrl` = `http://localhost:8084`).
