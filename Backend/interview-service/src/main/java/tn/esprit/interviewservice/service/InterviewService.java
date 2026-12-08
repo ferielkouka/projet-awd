@@ -1,7 +1,11 @@
 package tn.esprit.interviewservice.service;
 
+import feign.FeignException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import tn.esprit.interviewservice.client.ApplicationClient;
+import tn.esprit.interviewservice.client.ApplicationDto;
 import tn.esprit.interviewservice.dto.InterviewRequest;
 import tn.esprit.interviewservice.dto.InterviewResponse;
 import tn.esprit.interviewservice.entity.Interview;
@@ -13,15 +17,18 @@ import tn.esprit.interviewservice.repository.InterviewRepository;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class InterviewService {
 
     private final InterviewRepository interviewRepository;
+    private final ApplicationClient applicationClient;
 
     // Planifier un entretien
     public InterviewResponse create(InterviewRequest request) {
         verifierLieu(request);
+        verifierCandidature(request);   // appel synchrone OpenFeign vers application-service
         Interview interview = new Interview();
         remplir(interview, request);
         interview.setStatut(InterviewStatus.PLANIFIE);
@@ -77,6 +84,45 @@ public class InterviewService {
     private Interview trouver(Long id) {
         return interviewRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Entretien introuvable : id = " + id));
+    }
+
+    /*
+     * Règle : on ne planifie un entretien que pour une candidature ACCEPTED.
+     * Appel SYNCHRONE (OpenFeign) : on a besoin de la réponse avant d'enregistrer.
+     * - 404 côté application-service            -> ResourceNotFoundException (404)
+     * - statut != ACCEPTED                       -> BusinessException (409)
+     * - studentId fourni mais différent          -> BusinessException (409)
+     * - service injoignable / autre erreur Feign -> remonte au GlobalExceptionHandler (503 / 502)
+     */
+    private void verifierCandidature(InterviewRequest request) {
+        Long applicationId = request.getApplicationId();
+        ApplicationDto candidature;
+        try {
+            candidature = applicationClient.findById(applicationId);
+        } catch (FeignException.NotFound e) {
+            throw new ResourceNotFoundException(
+                    "Candidature " + applicationId + " introuvable (application-service)");
+        }
+        log.debug("Candidature {} reçue d'application-service : statut={}", applicationId,
+                candidature == null ? null : candidature.statut());
+
+        if (candidature == null) {
+            throw new ResourceNotFoundException(
+                    "Candidature " + applicationId + " introuvable (application-service)");
+        }
+        if (!candidature.estAcceptee()) {
+            throw new BusinessException("La candidature " + applicationId + " n'est pas acceptée (statut : "
+                    + candidature.statut() + ")");
+        }
+        // studentId : s'il n'est pas fourni on le reprend de la candidature, sinon il doit correspondre
+        if (candidature.studentId() != null) {
+            if (request.getStudentId() == null || request.getStudentId().isBlank()) {
+                request.setStudentId(candidature.studentId());
+            } else if (!request.getStudentId().equals(candidature.studentId())) {
+                throw new BusinessException("L'étudiant " + request.getStudentId()
+                        + " ne correspond pas à la candidature " + applicationId);
+            }
+        }
     }
 
     // Règle : PRESENTIEL => lieu obligatoire, EN_LIGNE => lien visio obligatoire
