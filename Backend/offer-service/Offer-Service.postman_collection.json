@@ -1,0 +1,327 @@
+{
+  "info": {
+    "name": "Offer Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8084"
+    },
+    {
+      "key": "offerId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Créer une offre (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/offers"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"companyId\": 1,\n  \"title\": \"Stage Data Scientist\",\n  \"description\": \"Stage de 6 mois sur des projets de machine learning.\",\n  \"type\": \"INTERNSHIP\",\n  \"domain\": \"Data Science\",\n  \"location\": \"Tunis\",\n  \"requiredSkills\": [\n    \"Python\",\n    \"SQL\",\n    \"Machine Learning\"\n  ],\n  \"educationLevel\": \"Bac+5\",\n  \"salary\": 1200.0,\n  \"deadline\": \"2027-06-30\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('offerId',pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Créer avec titre vide (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/offers"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"companyId\": 1,\n  \"title\": \"\",\n  \"description\": \"Stage de 6 mois sur des projets de machine learning.\",\n  \"type\": \"INTERNSHIP\",\n  \"domain\": \"Data Science\",\n  \"location\": \"Tunis\",\n  \"requiredSkills\": [\n    \"Python\",\n    \"SQL\",\n    \"Machine Learning\"\n  ],\n  \"educationLevel\": \"Bac+5\",\n  \"salary\": 1200.0,\n  \"deadline\": \"2027-06-30\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 Bad Request',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Lister les offres visibles (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/offers"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Détails d'une offre (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/offers/{{offerId}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Offre inexistante (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/offers/999999"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 Not Found',()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Rechercher (type + compétence)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/offers/search?type=INTERNSHIP&skill=python"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Rechercher par mot-clé et lieu",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/offers/search?keyword=data&location=tunis"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Offres d'une entreprise",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/offers/company/1"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Modifier une offre (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/offers/{{offerId}}"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"companyId\": 1,\n  \"title\": \"Stage Data Scientist (modifié)\",\n  \"description\": \"Stage de 6 mois sur des projets de machine learning.\",\n  \"type\": \"INTERNSHIP\",\n  \"domain\": \"Data Science\",\n  \"location\": \"Tunis\",\n  \"requiredSkills\": [\n    \"Python\",\n    \"SQL\",\n    \"Machine Learning\"\n  ],\n  \"educationLevel\": \"Bac+5\",\n  \"salary\": 1500.0,\n  \"deadline\": \"2027-06-30\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Modifier par une autre entreprise (403)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/offers/{{offerId}}"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"companyId\": 99,\n  \"title\": \"Stage Data Scientist\",\n  \"description\": \"Stage de 6 mois sur des projets de machine learning.\",\n  \"type\": \"INTERNSHIP\",\n  \"domain\": \"Data Science\",\n  \"location\": \"Tunis\",\n  \"requiredSkills\": [\n    \"Python\",\n    \"SQL\",\n    \"Machine Learning\"\n  ],\n  \"educationLevel\": \"Bac+5\",\n  \"salary\": 1200.0,\n  \"deadline\": \"2027-06-30\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 Forbidden',()=>pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Clôturer une offre (200)",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/offers/{{offerId}}/close"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CLOSED',()=>pm.expect(pm.response.json().status).to.eql('CLOSED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Supprimer une offre (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/offers/{{offerId}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 No Content',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
