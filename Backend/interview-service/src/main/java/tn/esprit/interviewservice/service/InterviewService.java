@@ -37,8 +37,7 @@ public class InterviewService {
         Interview saved = interviewRepository.save(interview);
 
         // Communication ASYNCHRONE : on annonce l'entretien planifié (interview.scheduled)
-        interviewProducer.envoyerEntretienPlanifie("Entretien planifié : id=" + saved.getId()
-                + ", candidature=" + saved.getApplicationId() + ", date=" + saved.getDateHeure());
+        interviewProducer.envoyerEntretienPlanifie(saved);   // evenement interview.scheduled (asynchrone)
 
         return toResponse(saved);
     }
