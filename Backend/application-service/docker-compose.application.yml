@@ -1,0 +1,26 @@
+# Bloc à fusionner dans le docker-compose.yml commun de l'équipe (atelier docker-compose).
+# Lancement seul pour tester : docker compose -f docker-compose.application.yml up --build
+services:
+  application-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: application_db
+      POSTGRES_PASSWORD: postgres
+    ports: ["5433:5432"]
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports: ["5672:5672", "15672:15672"]
+
+  application-service:
+    build: .
+    image: studhire/application-service:1.0
+    ports: ["8085:8085"]
+    depends_on: [application-db, rabbitmq]
+    environment:
+      DB_URL: jdbc:postgresql://application-db:5432/application_db
+      DB_PASSWORD: postgres
+      EUREKA_URL: http://eureka-server:8761/eureka
+      RABBITMQ_HOST: rabbitmq
+      KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/studhire
+      SECURITY_ENABLED: "true"
