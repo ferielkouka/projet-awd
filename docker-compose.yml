@@ -1,0 +1,116 @@
+# StudHire - application multi-conteneurs (atelier Docker Compose)
+# 1. Generer les .jar : "mvn clean install" dans chaque dossier de Backend/
+# 2. docker compose up -d --build
+# Postgres et RabbitMQ sont publies sur 5433 / 5673 / 15673 pour ne pas gener ceux deja installes sur le PC.
+# Identifiants de demonstration uniquement. DOCKERHUB_USER : votre compte Docker Hub (docker compose push).
+
+x-jwt: &jwt
+  # "iss" du token = URL publique de Keycloak ; les cles sont lues par le reseau interne
+  KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/studhire
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/studhire/protocol/openid-connect/certs
+  SECURITY_ENABLED: ${SECURITY_ENABLED:-true}
+
+services:
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports: ["5433:5432"]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d cv_db"]
+      interval: 5s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports: ["5673:5672", "15673:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.1
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    ports: ["8180:8080"]
+    volumes:
+      - ./Backend/application-service/keycloak:/opt/keycloak/data/import:ro
+
+  eureka-server:
+    build: ./Backend/eureka-server
+    image: ${DOCKERHUB_USER:-studhire}/eureka-server:1.0
+    ports: ["8761:8761"]
+
+  interview-service:
+    build: ./Backend/interview-service
+    image: ${DOCKERHUB_USER:-studhire}/interview-service:1.0
+    ports: ["8086:8086"]
+    depends_on: &deps
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      eureka-server: { condition: service_started }
+    environment:
+      <<: *jwt
+      DB_URL: jdbc:postgresql://postgres:5432/interview_db
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      EUREKA_URL: http://eureka-server:8761/eureka
+      RABBITMQ_HOST: rabbitmq
+
+  application-service:
+    build: ./Backend/application-service
+    image: ${DOCKERHUB_USER:-studhire}/application-service:1.0
+    ports: ["8085:8085"]
+    depends_on: *deps
+    environment:
+      <<: *jwt
+      DB_URL: jdbc:postgresql://postgres:5432/application_db
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      EUREKA_URL: http://eureka-server:8761/eureka
+      RABBITMQ_HOST: rabbitmq
+
+  # offer-service et cv-service n'ont pas encore de Dockerfile : il est ecrit ici, sans toucher a leur code.
+  offer-service:
+    build:
+      context: ./Backend/offer-service
+      dockerfile_inline: |
+        FROM eclipse-temurin:17-jre
+        EXPOSE 8084
+        ADD target/offer-service-0.0.1-SNAPSHOT.jar app.jar
+        ENTRYPOINT ["java", "-jar", "/app.jar"]
+    image: ${DOCKERHUB_USER:-studhire}/offer-service:1.0
+    ports: ["8084:8084"]
+    depends_on: *deps
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/offer_db
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+
+  cv-service:
+    build:
+      context: ./Backend/cv-service
+      dockerfile_inline: |
+        FROM eclipse-temurin:17-jre
+        EXPOSE 8082
+        ADD target/cv-service-1.0.0.jar app.jar
+        ENTRYPOINT ["java", "-jar", "/app.jar"]
+    image: ${DOCKERHUB_USER:-studhire}/cv-service:1.0
+    ports: ["8082:8082"]
+    depends_on: *deps
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cv_db
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      EUREKA_URL: http://eureka-server:8761/eureka
+
+volumes:
+  postgres-data:

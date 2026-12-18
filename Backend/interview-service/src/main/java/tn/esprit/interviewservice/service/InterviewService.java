@@ -13,6 +13,7 @@ import tn.esprit.interviewservice.entity.InterviewStatus;
 import tn.esprit.interviewservice.entity.InterviewType;
 import tn.esprit.interviewservice.exception.BusinessException;
 import tn.esprit.interviewservice.exception.ResourceNotFoundException;
+import tn.esprit.interviewservice.messaging.InterviewProducer;
 import tn.esprit.interviewservice.repository.InterviewRepository;
 
 import java.util.List;
@@ -24,6 +25,7 @@ public class InterviewService {
 
     private final InterviewRepository interviewRepository;
     private final ApplicationClient applicationClient;
+    private final InterviewProducer interviewProducer;
 
     // Planifier un entretien
     public InterviewResponse create(InterviewRequest request) {
@@ -32,7 +34,12 @@ public class InterviewService {
         Interview interview = new Interview();
         remplir(interview, request);
         interview.setStatut(InterviewStatus.PLANIFIE);
-        return toResponse(interviewRepository.save(interview));
+        Interview saved = interviewRepository.save(interview);
+
+        // Communication ASYNCHRONE : on annonce l'entretien planifié (interview.scheduled)
+        interviewProducer.envoyerEntretienPlanifie(saved);   // evenement interview.scheduled (asynchrone)
+
+        return toResponse(saved);
     }
 
     public List<InterviewResponse> getAll() {
@@ -113,6 +120,10 @@ public class InterviewService {
         if (!candidature.estAcceptee()) {
             throw new BusinessException("La candidature " + applicationId + " n'est pas acceptée (statut : "
                     + candidature.statut() + ")");
+        }
+        // companyId : repris de la candidature s'il n'est pas fourni
+        if (request.getCompanyId() == null) {
+            request.setCompanyId(candidature.companyId());
         }
         // studentId : s'il n'est pas fourni on le reprend de la candidature, sinon il doit correspondre
         if (candidature.studentId() != null) {
