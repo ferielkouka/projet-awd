@@ -94,4 +94,9 @@ cd Backend/interview-service
 mvn spring-boot:run
 ```
 
+Tout lancer avec Docker (après `mvn clean install` dans chaque service) :
+```bash
+docker compose up -d --build
+```
+
 Documentation Swagger de chaque service : `http://localhost:<port>/swagger-ui.html`
