@@ -121,6 +121,10 @@ public class InterviewService {
             throw new BusinessException("La candidature " + applicationId + " n'est pas acceptée (statut : "
                     + candidature.statut() + ")");
         }
+        // companyId : repris de la candidature s'il n'est pas fourni
+        if (request.getCompanyId() == null) {
+            request.setCompanyId(candidature.companyId());
+        }
         // studentId : s'il n'est pas fourni on le reprend de la candidature, sinon il doit correspondre
         if (candidature.studentId() != null) {
             if (request.getStudentId() == null || request.getStudentId().isBlank()) {

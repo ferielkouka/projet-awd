@@ -15,6 +15,7 @@ public record ApplicationDto(
         Long offerId,
         String studentId,              // id Keycloak (UUID)
         Long cvId,
+        Long companyId,                // entreprise de l'offre
         LocalDateTime dateCandidature,
         String statut                  // PENDING, UNDER_REVIEW, ACCEPTED, REJECTED, WITHDRAWN
 ) {
