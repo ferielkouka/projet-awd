@@ -160,9 +160,23 @@ Exchange *topic* durable : `studhire.events` (clé de routage = type d'événeme
 
 ### Cas de panne
 
-- **application-service indisponible** : l'erreur OpenFeign est interceptée (`GlobalExceptionHandler`), le service répond **503** et l'entretien n'est pas créé. Pas encore de circuit breaker (Resilience4j) dans ce service.
+- **application-service indisponible** : le service répond **503** (« Service candidatures indisponible, réessayez plus tard ») et l'entretien n'est pas créé.
 - **application-service arrêté, RabbitMQ actif** : le message `interview.scheduled` attend dans la file et est traité au redémarrage.
 - **RabbitMQ indisponible** : l'entretien est enregistré, mais l'événement n'est pas envoyé (seulement journalisé).
+
+### Circuit breaker (Resilience4j)
+
+L'appel OpenFeign vers application-service est protégé par un circuit breaker :
+
+| État | Comportement |
+|---|---|
+| CLOSED (fermé) | Tout va bien, les appels passent. |
+| OPEN (ouvert) | Au moins 50 % d'échecs sur les 10 derniers appels (4 appels minimum) : réponse 503 immédiate, sans appeler application-service, pendant 10 s. |
+| HALF_OPEN (semi-ouvert) | 2 appels d'essai : s'ils réussissent le circuit se referme, sinon il se rouvre. |
+
+- Échecs comptés : service arrêté, timeout (connexion 2 s, lecture 5 s), erreur 5xx. Une réponse 4xx (ex. 404) n'est pas une panne et n'ouvre pas le circuit.
+- Plan B : `ApplicationClientFallbackFactory`. Réglages : `resilience4j.circuitbreaker.configs.default.*` dans `application.properties`.
+- État visible sur `/actuator/circuitbreakers` (token requis).
 
 ## 6. Sécurité (Keycloak)
 
