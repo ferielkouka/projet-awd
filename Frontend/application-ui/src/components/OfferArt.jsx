@@ -1,9 +1,9 @@
-// Visuel abstrait noir/orange généré à partir de l'id de l'offre (pas d'image externe).
+// Visuel abstrait bleu marine / ardoise généré à partir de l'id de l'offre (pas d'image externe).
 const PALETTES = [
-  ['#FF5B14', '#1B1B1F', '#FF9A5C'],
-  ['#E8430C', '#101014', '#FFB38A'],
-  ['#FF7A3D', '#22160F', '#FFD2B8'],
-  ['#F2551B', '#0D0D10', '#FF8A4C'],
+  ['#2563EB', '#0F172A', '#60A5FA'],
+  ['#1D4ED8', '#111827', '#93C5FD'],
+  ['#0EA5E9', '#0F172A', '#7DD3FC'],
+  ['#4F46E5', '#1E1B4B', '#A5B4FC'],
 ]
 
 export function initials(text = '') {

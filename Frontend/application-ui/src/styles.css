@@ -1,33 +1,35 @@
-/* StudHire — thème inspiré des maquettes "Job finder" : gris clair, noir profond, orange vif.
+/* StudHire — thème professionnel : neutres ardoise et bleu marine.
    Les couleurs sont des variables : [data-theme="dark"] les remplace. */
 :root {
-  --bg: #e7e7ea;
+  --bg: #f4f6fa;
   --surface: #ffffff;
-  --surface-2: #f3f3f5;
-  --text: #121214;
-  --muted: #6e6e76;
-  --border: #dcdce0;
-  --accent: #ff5b14;
-  --accent-2: #ff7a3d;
-  --accent-soft: #ffe7dc;
-  --ink: #141416;
-  --success: #1f9d55;
-  --danger: #e5383b;
-  --shadow: 0 10px 30px rgba(18, 18, 20, .08);
-  --radius: 22px;
-  --grad: linear-gradient(90deg, #ff5b14 0%, #d9440c 45%, #2a1208 100%);
+  --surface-2: #f1f4f9;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #1d4ed8;
+  --accent-2: #3b82f6;
+  --accent-soft: #e6edfd;
+  --ink: #0f172a;
+  --success: #15803d;
+  --danger: #dc2626;
+  --shadow: 0 8px 24px rgba(15, 23, 42, .07);
+  --radius: 18px;
+  --grad: linear-gradient(90deg, #1e3a8a 0%, #1d4ed8 100%);
   color-scheme: light;
 }
 [data-theme='dark'] {
-  --bg: #0c0c0e;
-  --surface: #18181b;
-  --surface-2: #222226;
-  --text: #f4f4f5;
-  --muted: #a1a1aa;
-  --border: #2c2c31;
-  --accent-soft: #3a1d10;
-  --ink: #000;
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #273449;
+  --accent: #3b82f6;
+  --accent-soft: #172554;
+  --ink: #020617;
   --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  --grad: linear-gradient(90deg, #1d4ed8 0%, #3b82f6 100%);
   color-scheme: dark;
 }
 
@@ -116,7 +118,7 @@ p { margin: 0; line-height: 1.55; }
 .btn.sm { height: 36px; padding: 0 14px; font-size: .85rem; }
 .btn-lg { height: 56px; font-size: 1rem; }
 .btn.block { width: 100%; margin-top: 14px; }
-.btn-primary { background: var(--grad); color: #fff; box-shadow: 0 8px 22px rgba(255, 91, 20, .28); }
+.btn-primary { background: var(--grad); color: #fff; box-shadow: 0 6px 16px rgba(29, 78, 216, .22); }
 .btn-white { background: var(--surface); border-color: var(--border); }
 .btn-ghost { background: transparent; border-color: var(--border); }
 .btn-success { background: var(--success); color: #fff; }
@@ -167,7 +169,7 @@ p { margin: 0; line-height: 1.55; }
 /* ---------- Cartes d'offres ---------- */
 .offer-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .offer-card { position: relative; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .2s; }
-.offer-card:hover { transform: translateY(-3px) rotate(-.4deg); }
+.offer-card:hover { transform: translateY(-3px); }
 .offer-card-link { display: block; position: relative; color: #fff; }
 .offer-art { position: relative; height: 200px; overflow: hidden; }
 .offer-art-tall { height: clamp(200px, 32vw, 300px); border-radius: var(--radius); }
@@ -184,7 +186,7 @@ p { margin: 0; line-height: 1.55; }
 .offer-chip { position: absolute; top: 16px; left: 16px; }
 .offer-card-info {
   position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
-  padding: 14px 16px; border-radius: 16px; background: rgba(20,20,22,.55); backdrop-filter: blur(8px);
+  padding: 14px 16px; border-radius: 16px; background: rgba(15,23,42,.6); backdrop-filter: blur(8px);
 }
 .offer-card-info h3 { font-size: 1.05rem; font-weight: 700; }
 .offer-card-loc { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; opacity: .85; }
