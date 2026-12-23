@@ -313,3 +313,18 @@ p { margin: 0; line-height: 1.55; }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 .demo-row { display: flex; gap: 10px; align-items: flex-end; }
 .demo-row .btn { height: 50px; white-space: nowrap; }
+
+/* ---------- Entretiens (interview-service) ---------- */
+.badge-PLANIFIE { background: #e3edff; color: #2457c5; }
+.badge-REALISE { background: #dcf5e6; color: #157a41; }
+.badge-ANNULE { background: var(--surface-2); color: var(--muted); }
+[data-theme='dark'] .badge-PLANIFIE { background: #13274d; color: #8fb4ff; }
+[data-theme='dark'] .badge-REALISE { background: #0f3a22; color: #7be0a4; }
+.itv-info { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; }
+.itv-info span { display: inline-flex; align-items: center; gap: 6px; }
+.itv-info a { color: var(--accent); font-weight: 700; word-break: break-all; }
+.stars { display: inline-flex; gap: 2px; color: var(--accent); }
+.choice-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.choice-row .btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+[data-theme='dark'] .choice-row .btn.on { background: var(--accent); border-color: var(--accent); }
+.feedback-box { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }

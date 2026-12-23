@@ -3,6 +3,7 @@ import { useAuth } from './auth/AuthProvider'
 import Layout from './components/Layout'
 import { Loader } from './components/ui'
 import HomePage from './pages/HomePage'
+import InterviewsPage from './pages/InterviewsPage'
 import LoginPage from './pages/LoginPage'
 import MyApplicationsPage from './pages/MyApplicationsPage'
 import OfferDetailsPage from './pages/OfferDetailsPage'
@@ -24,6 +25,7 @@ export default function App() {
         {isStudent && <Route path="applications" element={<MyApplicationsPage />} />}
         {isStudent && <Route path="saved" element={<SavedPage />} />}
         {isRecruiter && <Route path="recruiter" element={<RecruiterPage />} />}
+        {(isStudent || isRecruiter) && <Route path="interviews" element={<InterviewsPage />} />}
         <Route path="profile" element={<ProfilePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

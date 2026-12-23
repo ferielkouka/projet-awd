@@ -15,7 +15,7 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-Le front appelle toujours `/api/...` ; Vite redirige vers la Gateway si `GATEWAY_URL` est renseigné dans `.env`, sinon directement vers `application-service` (8085), `offer-service` (8084) et `cv-service` (8082). Il faut donc que ces services tournent.
+Le front appelle toujours `/api/...` ; Vite redirige vers la Gateway si `GATEWAY_URL` est renseigné dans `.env`, sinon directement vers `application-service` (8085), `offer-service` (8084), `cv-service` (8082) et `interview-service` (8086). Il faut donc que ces services tournent.
 
 ## Deux modes de connexion (`.env`)
 
@@ -30,6 +30,7 @@ Le front appelle toujours `/api/...` ; Vite redirige vers la Gateway si `GATEWAY
 |---|---|
 | Étudiant | Offres (recherche, filtre Stage/Emploi, favoris) · Détail d'une offre (accordéons, bouton Postuler) · Postuler (choix du CV, lettre) · Mes candidatures (filtres, historique, entretien, retrait avec raison) · Favoris · Profil |
 | Recruteur | Offres de l'entreprise · Candidatures d'une offre (statistiques, Étudier / Accepter / Refuser) · Notes internes |
+| Étudiant & Recruteur | Entretiens (interview-service) : étudiant = ses entretiens + feedback reçu ; recruteur = planifier depuis une candidature acceptée, marquer réalisé / annuler, supprimer, donner un feedback (note 1-5, décision) |
 | Tous | Profil : langue, thème, déconnexion |
 
 ## Structure
