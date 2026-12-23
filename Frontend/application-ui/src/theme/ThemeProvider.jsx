@@ -1,10 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
 const ThemeContext = createContext(null)
+// Cle v2 : le theme clair devient le defaut, meme si un ancien choix 'system' etait memorise
+const THEME_KEY = 'studhire.theme.v2'
 
 // preference : 'light' | 'dark' | 'system'
 export function ThemeProvider({ children }) {
-  const [preference, setPreference] = useState(() => localStorage.getItem('studhire.theme') || 'system')
+  const [preference, setPreference] = useState(() => localStorage.getItem(THEME_KEY) || 'light')
   const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
 
   useEffect(() => {
@@ -17,7 +19,7 @@ export function ThemeProvider({ children }) {
   const theme = preference === 'system' ? (systemDark ? 'dark' : 'light') : preference
 
   useEffect(() => {
-    localStorage.setItem('studhire.theme', preference)
+    localStorage.setItem(THEME_KEY, preference)
     document.documentElement.dataset.theme = theme
   }, [preference, theme])
 

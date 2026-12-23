@@ -3,7 +3,7 @@ export const messages = {
   fr: {
     appName: 'StudHire',
     greeting: { morning: 'Bonjour', afternoon: 'Bon après-midi', evening: 'Bonsoir' },
-    nav: { home: 'Offres', applications: 'Candidatures', saved: 'Favoris', profile: 'Profil', recruiter: 'Recrutement' },
+    nav: { home: 'Offres', applications: 'Candidatures', saved: 'Favoris', profile: 'Profil', recruiter: 'Recrutement', interviews: 'Entretiens' },
     login: {
       titleA: 'Trouve le', titleHighlight: 'bon stage', titleB: 'sans défiler à l’infini.',
       subtitle: 'Postule aux offres qui correspondent à ton profil, suis chaque candidature en temps réel et avance dans ta carrière avec confiance.',
@@ -40,7 +40,7 @@ export const messages = {
       filters: { all: 'Toutes', active: 'En cours', done: 'Terminées' }, offer: 'Offre',
     },
     reasons: { OFFER_NO_LONGER_RELEVANT: 'L’offre ne m’intéresse plus', FOUND_ANOTHER_OPPORTUNITY: 'J’ai trouvé une autre opportunité', OTHER: 'Autre raison' },
-    status: { PENDING: 'En attente', UNDER_REVIEW: 'En cours d’étude', ACCEPTED: 'Acceptée', REJECTED: 'Refusée', WITHDRAWN: 'Retirée' },
+    status: { PENDING: 'En attente', UNDER_REVIEW: 'En cours d’étude', ACCEPTED: 'Acceptée', REJECTED: 'Refusée', WITHDRAWN: 'Retirée', PLANIFIE: 'Planifié', REALISE: 'Réalisé', ANNULE: 'Annulé' },
     recruiter: {
       title: 'Espace recrutement', myOffers: 'Offres de mon entreprise', company: 'Entreprise',
       received: 'candidatures', none: 'Aucune candidature pour cette offre.', noOffers: 'Aucune offre pour cette entreprise.',
@@ -48,6 +48,21 @@ export const messages = {
       addNote: 'Ajouter', notePh: 'Ex. bon profil technique, à prioriser pour l’entretien', student: 'Étudiant', cv: 'CV',
       statusUpdated: 'Statut mis à jour.', noteAdded: 'Note ajoutée.', companyMissing: 'Ton compte n’indique pas d’entreprise : saisis son identifiant.',
       load: 'Afficher', back: 'Toutes les offres', stats: { total: 'Total', pending: 'À traiter', accepted: 'Acceptées' },
+    },
+    interviews: {
+      title: 'Entretiens', mine: 'Mes entretiens', empty: 'Aucun entretien pour le moment.',
+      plan: 'Planifier un entretien', planTitle: 'Planifier l’entretien', date: 'Date et heure', type: 'Type',
+      place: 'Lieu', placePh: 'Ex. Siège, salle B2, Tunis', link: 'Lien de visio', linkPh: 'https://meet.google.com/…',
+      save: 'Planifier', saving: 'Enregistrement…', planned: 'Entretien planifié !', application: 'Candidature',
+      done: 'Marquer réalisé', cancel: 'Annuler l’entretien', statusUpdated: 'Statut de l’entretien mis à jour.',
+      remove: 'Supprimer', removed: 'Entretien supprimé.', join: 'Rejoindre la visio',
+      feedback: 'Feedback', addFeedback: 'Donner un feedback', seeFeedback: 'Voir le feedback', note: 'Note (1 à 5)',
+      comment: 'Commentaire', commentPh: 'Points forts, points à améliorer…', decision: 'Décision',
+      sendFeedback: 'Enregistrer le feedback', feedbackSaved: 'Feedback enregistré.', noFeedback: 'Pas encore de feedback.',
+      existing: 'Entretiens déjà prévus pour cette candidature', filters: { all: 'Tous', PLANIFIE: 'Planifiés', REALISE: 'Réalisés', ANNULE: 'Annulés' },
+      types: { PRESENTIEL: 'Présentiel', EN_LIGNE: 'En ligne' },
+      decisions: { RETENU: 'Retenu', NON_RETENU: 'Non retenu' },
+      onlyAccepted: 'Un entretien se planifie uniquement pour une candidature acceptée.',
     },
     saved: { title: 'Offres enregistrées', empty: 'Enregistre des offres avec le marque-page pour les retrouver ici.' },
     profile: {
@@ -65,7 +80,7 @@ export const messages = {
   en: {
     appName: 'StudHire',
     greeting: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening' },
-    nav: { home: 'Jobs', applications: 'Applications', saved: 'Saved', profile: 'Profile', recruiter: 'Hiring' },
+    nav: { home: 'Jobs', applications: 'Applications', saved: 'Saved', profile: 'Profile', recruiter: 'Hiring', interviews: 'Interviews' },
     login: {
       titleA: 'Find the', titleHighlight: 'right internship', titleB: 'without endless scrolling.',
       subtitle: 'Apply to offers that match your skills, track every application in real time and grow your career with confidence.',
@@ -102,7 +117,7 @@ export const messages = {
       filters: { all: 'All', active: 'Active', done: 'Closed' }, offer: 'Offer',
     },
     reasons: { OFFER_NO_LONGER_RELEVANT: 'The offer no longer interests me', FOUND_ANOTHER_OPPORTUNITY: 'I found another opportunity', OTHER: 'Other reason' },
-    status: { PENDING: 'Pending', UNDER_REVIEW: 'Under review', ACCEPTED: 'Accepted', REJECTED: 'Rejected', WITHDRAWN: 'Withdrawn' },
+    status: { PENDING: 'Pending', UNDER_REVIEW: 'Under review', ACCEPTED: 'Accepted', REJECTED: 'Rejected', WITHDRAWN: 'Withdrawn', PLANIFIE: 'Planned', REALISE: 'Done', ANNULE: 'Cancelled' },
     recruiter: {
       title: 'Hiring space', myOffers: 'My company’s offers', company: 'Company',
       received: 'applications', none: 'No application for this offer.', noOffers: 'No offer for this company.',
@@ -110,6 +125,21 @@ export const messages = {
       addNote: 'Add', notePh: 'E.g. strong technical profile, interview first', student: 'Student', cv: 'Resume',
       statusUpdated: 'Status updated.', noteAdded: 'Note added.', companyMissing: 'Your account has no company: type its ID.',
       load: 'Show', back: 'All offers', stats: { total: 'Total', pending: 'To process', accepted: 'Accepted' },
+    },
+    interviews: {
+      title: 'Interviews', mine: 'My interviews', empty: 'No interview yet.',
+      plan: 'Schedule an interview', planTitle: 'Schedule the interview', date: 'Date and time', type: 'Type',
+      place: 'Place', placePh: 'E.g. Head office, room B2, Tunis', link: 'Video link', linkPh: 'https://meet.google.com/…',
+      save: 'Schedule', saving: 'Saving…', planned: 'Interview scheduled!', application: 'Application',
+      done: 'Mark as done', cancel: 'Cancel interview', statusUpdated: 'Interview status updated.',
+      remove: 'Delete', removed: 'Interview deleted.', join: 'Join the call',
+      feedback: 'Feedback', addFeedback: 'Give feedback', seeFeedback: 'See feedback', note: 'Score (1 to 5)',
+      comment: 'Comment', commentPh: 'Strengths, things to improve…', decision: 'Decision',
+      sendFeedback: 'Save feedback', feedbackSaved: 'Feedback saved.', noFeedback: 'No feedback yet.',
+      existing: 'Interviews already planned for this application', filters: { all: 'All', PLANIFIE: 'Planned', REALISE: 'Done', ANNULE: 'Cancelled' },
+      types: { PRESENTIEL: 'On site', EN_LIGNE: 'Online' },
+      decisions: { RETENU: 'Selected', NON_RETENU: 'Not selected' },
+      onlyAccepted: 'An interview can only be scheduled for an accepted application.',
     },
     saved: { title: 'Saved offers', empty: 'Bookmark offers to find them here.' },
     profile: {

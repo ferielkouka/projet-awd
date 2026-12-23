@@ -1,4 +1,4 @@
-import { Briefcase, Bookmark, Building2, Home, Languages, Moon, Sun, User } from 'lucide-react'
+import { Briefcase, Bookmark, Building2, CalendarCheck, Home, Languages, Moon, Sun, User } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { useI18n } from '../i18n/I18nProvider'
@@ -37,6 +37,7 @@ export default function Layout() {
       { to: '/saved', icon: Bookmark, label: t('nav.saved') },
     ] : []),
     ...(isRecruiter ? [{ to: '/recruiter', icon: Building2, label: t('nav.recruiter') }] : []),
+    ...(isStudent || isRecruiter ? [{ to: '/interviews', icon: CalendarCheck, label: t('nav.interviews') }] : []),
     { to: '/profile', icon: User, label: t('nav.profile') },
   ]
 

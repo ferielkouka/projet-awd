@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
         '/api/applications': target('http://localhost:8085'),
         '/api/offers': target('http://localhost:8084'),
         '/api/cvs': target('http://localhost:8082'),
+        '/api/interviews': target('http://localhost:8086'),
       },
     },
   }

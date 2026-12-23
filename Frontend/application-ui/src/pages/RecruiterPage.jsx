@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, Check, Eye, FileText, MessageSquarePlus, Users, X } from 'lucide-react'
+import { ArrowLeft, CalendarPlus, Check, Eye, FileText, MessageSquarePlus, Users, X } from 'lucide-react'
 import { applicationsApi, offersApi } from '../api/services'
 import { useAsync } from '../api/useAsync'
 import { useAuth } from '../auth/AuthProvider'
 import { useI18n } from '../i18n/I18nProvider'
 import OfferArt from '../components/OfferArt'
 import { EmptyState, ErrorState, Loader, Modal, StatusBadge, useErrorText, useToast } from '../components/ui'
+import PlanInterviewModal from './PlanInterviewModal'
 
 export default function RecruiterPage() {
   const { user } = useAuth()
@@ -67,6 +68,7 @@ function OfferApplications({ offer, onBack }) {
   const errorText = useErrorText()
   const apps = useAsync(() => applicationsApi.byOffer(offer.id), [offer.id])
   const [notesFor, setNotesFor] = useState(null)
+  const [planFor, setPlanFor] = useState(null)
 
   const stats = useMemo(() => {
     const l = apps.data || []
@@ -109,6 +111,9 @@ function OfferApplications({ offer, onBack }) {
                     <button className="btn btn-success sm" onClick={() => change(a, 'ACCEPTED')}><Check size={15} />{t('recruiter.accept')}</button>
                     <button className="btn btn-danger sm" onClick={() => change(a, 'REJECTED')}><X size={15} />{t('recruiter.reject')}</button>
                   </>}
+                  {a.statut === 'ACCEPTED' && (
+                    <button className="btn btn-primary sm" onClick={() => setPlanFor(a)}><CalendarPlus size={15} />{t('interviews.plan')}</button>
+                  )}
                   <button className="btn btn-ghost sm" onClick={() => setNotesFor(a)}><MessageSquarePlus size={15} />{t('recruiter.notes')}</button>
                 </div>
               </li>
@@ -116,6 +121,7 @@ function OfferApplications({ offer, onBack }) {
           </ul>
         )}
       {notesFor && <NotesModal app={notesFor} onClose={() => setNotesFor(null)} />}
+      {planFor && <PlanInterviewModal app={planFor} onClose={() => setPlanFor(null)} />}
     </>
   )
 }

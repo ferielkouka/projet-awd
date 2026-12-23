@@ -57,6 +57,18 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, "Ressource introuvable dans le service distant");
     }
 
+    // 403 : application-service refuse l'accès à cette candidature (ex. offre d'une autre entreprise)
+    @ExceptionHandler(FeignException.Forbidden.class)
+    public ResponseEntity<Map<String, Object>> handleFeignForbidden(FeignException.Forbidden ex) {
+        return build(HttpStatus.FORBIDDEN, "Vous n'avez pas accès à cette candidature");
+    }
+
+    // 503 : application-service en panne ou circuit breaker OUVERT
+    @ExceptionHandler(ServiceUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> handleUnavailable(ServiceUnavailableException ex) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+    }
+
     // 502 : le service distant a répondu, mais sa réponse est illisible (contrat JSON incompatible)
     @ExceptionHandler(DecodeException.class)
     public ResponseEntity<Map<String, Object>> handleFeignDecode(DecodeException ex) {
