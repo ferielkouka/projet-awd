@@ -1,0 +1,146 @@
+{
+ "info": {
+  "name": "Company Service",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base",
+   "value": "http://localhost:8083"
+  },
+  {
+   "key": "token",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Créer",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/api/companies",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"companyName\": \"ACME\", \"industry\": \"IT\", \"email\": \"rh@acme.tn\"}"
+    }
+   }
+  },
+  {
+   "name": "Mon profil",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/api/companies/me",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Liste",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/api/companies",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Détail",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/api/companies/1",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Modifier",
+   "request": {
+    "method": "PUT",
+    "url": "{{base}}/api/companies/1",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"companyName\": \"ACME Tunisie\"}"
+    }
+   }
+  },
+  {
+   "name": "Valider (admin)",
+   "request": {
+    "method": "PUT",
+    "url": "{{base}}/api/companies/1/verification",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"status\": \"VERIFIED\"}"
+    }
+   }
+  },
+  {
+   "name": "Statut",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/api/companies/1/verification",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Historique (admin)",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/api/companies/1/history",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   }
+  }
+ ]
+}
