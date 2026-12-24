@@ -112,5 +112,18 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       EUREKA_URL: http://eureka-server:8761/eureka
 
+  company-service:
+    build: ./Backend/company-service
+    image: ${DOCKERHUB_USER:-studhire}/company-service:1.0
+    ports: ["8083:8083"]
+    depends_on: *deps
+    environment:
+      <<: *jwt
+      DB_URL: jdbc:postgresql://postgres:5432/company_db
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      EUREKA_URL: http://eureka-server:8761/eureka
+      RABBITMQ_HOST: rabbitmq
+
+
 volumes:
   postgres-data:
