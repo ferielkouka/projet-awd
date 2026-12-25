@@ -117,9 +117,42 @@ Générée automatiquement avec `springdoc-openapi` : `http://localhost:8084/swa
 |---|---|---|---|---|
 | Appelé par | application-service | **Synchrone** (OpenFeign, REST, via Eureka) | `GET /api/offers/{id}` → offre, statut, date limite | application-service a besoin de la réponse pour savoir si l'offre est ouverte avant d'accepter une candidature |
 | Appelé par | Frontend (via API Gateway) | Synchrone (REST) | Offer | Consultation, recherche et gestion des offres |
-| Référence | company-service | – | `companyId` (identifiant seulement) | Pas d'appel pour l'instant : company-service n'est pas encore développé |
+| Publie vers | ai-service | **Asynchrone** (RabbitMQ) | événement `offer.published` | ai-service n'a pas besoin de répondre : il efface ses recommandations et les recalcule au prochain appel. offer-service ne dépend pas de sa disponibilité |
+| Référence | company-service | – | `companyId` (identifiant seulement) | Pas d'appel : simple identifiant |
 
 Les GET étant publics, l'appel OpenFeign d'application-service fonctionne sans token.
+
+### Communication asynchrone (RabbitMQ)
+
+| Événement (clé de routage) | Exchange | Sens | File du consommateur |
+|---|---|---|---|
+| `offer.published` | `studhire.events` (topic, durable) | offer-service → ai-service | `ai-service.offer-published` |
+
+- Publié à chaque **création** d'offre (`POST /api/offers`). Une modification ne republie pas l'offre.
+- Envoyé **après le commit** (`@TransactionalEventListener(AFTER_COMMIT)`) : si l'enregistrement échoue, aucun événement ne part.
+- Message JSON :
+
+```json
+{
+  "eventType": "offer.published",
+  "offerId": 5,
+  "companyId": 1,
+  "title": "Stage Data Scientist",
+  "type": "INTERNSHIP",
+  "domain": "Data Science",
+  "location": "Tunis",
+  "requiredSkills": ["Python", "SQL", "Machine Learning"],
+  "deadline": "2027-03-31",
+  "occurredAt": "2026-12-25T19:30:00"
+}
+```
+
+### Cas de panne
+
+- **RabbitMQ indisponible** : l'offre est quand même créée (201) ; l'événement n'est pas envoyé, l'erreur est journalisée.
+- **ai-service arrêté, RabbitMQ actif** : le message attend dans la file `ai-service.offer-published` et est traité au redémarrage d'ai-service.
+
+Vérification : interface RabbitMQ http://localhost:15673 (guest / guest) → *Exchanges* → `studhire.events`, ou *Queues* → `ai-service.offer-published`.
 
 ## 6. Sécurité (Keycloak)
 
@@ -138,7 +171,7 @@ Resource Server OAuth2, realm commun `studhire` (`Backend/application-service/ke
 
 ## 7. Tests
 
-Les tests tournent sans PostgreSQL, Eureka ni Keycloak (base H2 en mémoire, `src/test/resources/application.properties`) :
+Les tests tournent sans PostgreSQL, Eureka, Keycloak ni RabbitMQ (base H2 en mémoire, `src/test/resources/application.properties`) :
 
 ```bash
 cd Backend/offer-service
@@ -147,8 +180,9 @@ mvnw test
 
 | Classe | Ce qui est testé |
 |---|---|
-| `SecurityTests` | GET publics, 401 sans token ou token invalide, 403 pour ETUDIANT, CRUD complet avec ENTREPRISE / ADMIN, 400 sur données invalides |
-| `OfferServiceTests` | Règles métier : création ACTIVE, nettoyage des champs, 403 si autre entreprise, clôture, 404 |
+| `SecurityTests` | GET publics, 401 sans token ou token invalide, 403 pour ETUDIANT, CRUD complet avec ENTREPRISE / ADMIN, 400 sur données invalides, envoi de `offer.published` à la création |
+| `OfferServiceTests` | Règles métier : création ACTIVE, nettoyage des champs, 403 si autre entreprise, clôture, 404, événement publié à la création (et pas à la modification) |
+| `OfferEventPublisherTests` | Envoi sur `studhire.events` / `offer.published` ; pas d'erreur si RabbitMQ est indisponible |
 | `KeycloakRoleConverterTests` | Conversion de `realm_access.roles` en `ROLE_xxx` |
 | `OfferServiceApplicationTests` | Démarrage du contexte Spring |
 
@@ -156,7 +190,7 @@ mvnw test
 
 ### Dépendances
 
-Spring Web MVC, Spring Data JPA, PostgreSQL Driver, Eureka Discovery Client, Spring Security, OAuth2 Resource Server, Validation, Lombok, `springdoc-openapi-starter-webmvc-ui`. Tests : H2, spring-security-test.
+Spring Web MVC, Spring Data JPA, PostgreSQL Driver, Eureka Discovery Client, Spring AMQP (RabbitMQ), Spring Security, OAuth2 Resource Server, Validation, Lombok, `springdoc-openapi-starter-webmvc-ui`. Tests : H2, spring-security-test.
 
 ### Variables d'environnement
 
@@ -165,6 +199,8 @@ Spring Web MVC, Spring Data JPA, PostgreSQL Driver, Eureka Discovery Client, Spr
 | `DB_URL` | `jdbc:postgresql://localhost:5432/offer_db` |
 | `DB_USERNAME` / `DB_PASSWORD` | `postgres` / vide |
 | `EUREKA_URL` | `http://localhost:8761/eureka` |
+| `RABBITMQ_HOST` / `RABBITMQ_PORT` | `localhost` / `5672` |
+| `RABBITMQ_USERNAME` / `RABBITMQ_PASSWORD` | `guest` / `guest` |
 | `KEYCLOAK_ISSUER_URI` | `http://localhost:8180/realms/studhire` |
 | `SECURITY_ENABLED` | `true` |
 | `OFFER_SEED_ENABLED` | `true` |
@@ -202,6 +238,7 @@ Backend/offer-service/
     ├── service/       OfferService
     ├── controller/    OfferController
     ├── dto/           OfferRequest, OfferResponse
+    ├── messaging/     RabbitMQConfig, OfferPublishedEvent, OfferEventPublisher
     ├── config/        SecurityConfig, KeycloakRoleConverter, OpenApiConfig, DataSeeder
     └── exception/     GlobalExceptionHandler, ApiError, ResourceNotFoundException
 ```

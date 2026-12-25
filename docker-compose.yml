@@ -88,6 +88,9 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/offer_db
       DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       EUREKA_URL: http://eureka-server:8761/eureka
+      RABBITMQ_HOST: rabbitmq
+    # relance si PostgreSQL n'est pas encore pret au premier demarrage
+    restart: on-failure
 
   # cv-service n'a pas encore de Dockerfile : il est ecrit ici, sans toucher a son code.
   cv-service:

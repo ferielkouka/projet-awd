@@ -31,6 +31,10 @@ Des offres de démonstration sont insérées au premier lancement (`offer.seed.e
 GET ouverts à tous. POST / PUT / DELETE : token Keycloak avec le rôle `ENTREPRISE` ou `ADMIN`
 (sans token → 401, rôle `ETUDIANT` → 403).
 
+## RabbitMQ
+À chaque création d'offre, l'événement `offer.published` est publié sur l'exchange `studhire.events` (écouté par ai-service).
+Variables : `RABBITMQ_HOST`, `RABBITMQ_PORT` (défaut `localhost:5672`). RabbitMQ arrêté : l'offre est quand même créée.
+
 ## Endpoints
 | Méthode | Endpoint | Description |
 |---|---|---|

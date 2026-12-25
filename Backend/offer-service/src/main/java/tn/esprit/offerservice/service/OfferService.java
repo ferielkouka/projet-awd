@@ -1,6 +1,7 @@
 package tn.esprit.offerservice.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,6 +12,7 @@ import tn.esprit.offerservice.entity.Offer;
 import tn.esprit.offerservice.entity.OfferStatus;
 import tn.esprit.offerservice.entity.OfferType;
 import tn.esprit.offerservice.exception.ResourceNotFoundException;
+import tn.esprit.offerservice.messaging.OfferPublishedEvent;
 import tn.esprit.offerservice.repository.OfferRepository;
 import tn.esprit.offerservice.repository.OfferSpecifications;
 
@@ -24,6 +26,8 @@ import java.util.List;
 public class OfferService {
 
     private final OfferRepository offerRepository;
+    /** Evenement Spring : envoye sur RabbitMQ par OfferEventPublisher, seulement apres le commit. */
+    private final ApplicationEventPublisher events;
 
     public OfferResponse create(OfferRequest request) {
         Offer offer = Offer.builder()
@@ -32,7 +36,10 @@ public class OfferService {
                 .status(OfferStatus.ACTIVE)
                 .build();
         apply(request, offer);
-        return OfferResponse.from(offerRepository.save(offer));
+        Offer saved = offerRepository.save(offer);
+        // ai-service ecoute offer.published pour recalculer les recommandations
+        events.publishEvent(OfferPublishedEvent.from(saved));
+        return OfferResponse.from(saved);
     }
 
     @Transactional(readOnly = true)
