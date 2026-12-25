@@ -3,6 +3,7 @@ package tn.esprit.offerservice;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.BadJwtException;
@@ -23,7 +24,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
@@ -52,6 +57,8 @@ class SecurityTests {
     @Autowired OfferRepository repository;
     /** Pas de Keycloak pendant les tests : un token "brut" est refuse par ce decodeur. */
     @MockitoBean JwtDecoder jwtDecoder;
+    /** Pas de RabbitMQ pendant les tests : on verifie seulement que l'evenement est envoye. */
+    @MockitoBean RabbitTemplate rabbitTemplate;
 
     private MockMvc mvc;
     private Long offerId;
@@ -118,6 +125,8 @@ class SecurityTests {
                 .contentType(MediaType.APPLICATION_JSON).content(BODY)).andExpect(status().isForbidden());
         mvc.perform(put("/api/offers/" + offerId + "/close").with(role("ETUDIANT"))).andExpect(status().isForbidden());
         mvc.perform(delete("/api/offers/" + offerId).with(role("ETUDIANT"))).andExpect(status().isForbidden());
+        // refuse : aucune offre creee, donc aucun evenement
+        verify(rabbitTemplate, never()).convertAndSend(anyString(), anyString(), any(Object.class));
     }
 
     @Test
@@ -134,6 +143,8 @@ class SecurityTests {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.title").value("Stage Java"));
+        // apres le commit, offer.published part sur l'exchange studhire.events
+        verify(rabbitTemplate).convertAndSend(eq("studhire.events"), eq("offer.published"), any(Object.class));
     }
 
     @Test

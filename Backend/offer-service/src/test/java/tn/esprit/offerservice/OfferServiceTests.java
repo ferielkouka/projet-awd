@@ -2,9 +2,11 @@ package tn.esprit.offerservice;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import tn.esprit.offerservice.dto.OfferRequest;
@@ -13,6 +15,7 @@ import tn.esprit.offerservice.entity.Offer;
 import tn.esprit.offerservice.entity.OfferStatus;
 import tn.esprit.offerservice.entity.OfferType;
 import tn.esprit.offerservice.exception.ResourceNotFoundException;
+import tn.esprit.offerservice.messaging.OfferPublishedEvent;
 import tn.esprit.offerservice.repository.OfferRepository;
 import tn.esprit.offerservice.service.OfferService;
 
@@ -34,6 +37,7 @@ import static org.mockito.Mockito.when;
 class OfferServiceTests {
 
     @Mock OfferRepository repository;
+    @Mock ApplicationEventPublisher events;
     @InjectMocks OfferService service;
 
     private static OfferRequest request(Long companyId) {
@@ -62,6 +66,27 @@ class OfferServiceTests {
     }
 
     @Test
+    void create_publieOfferPublished() {
+        when(repository.save(any(Offer.class))).thenAnswer(inv -> {
+            Offer o = inv.getArgument(0);
+            o.setId(7L);
+            return o;
+        });
+
+        service.create(request(1L));
+
+        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+        verify(events).publishEvent(captor.capture());
+        assertThat(captor.getValue()).isInstanceOf(OfferPublishedEvent.class);
+        OfferPublishedEvent event = (OfferPublishedEvent) captor.getValue();
+        assertThat(event.eventType()).isEqualTo("offer.published");
+        assertThat(event.offerId()).isEqualTo(7L);
+        assertThat(event.companyId()).isEqualTo(1L);
+        assertThat(event.title()).isEqualTo("Stage Java");
+        assertThat(event.requiredSkills()).containsExactly("Java", "Spring");
+    }
+
+    @Test
     void findById_inexistant_404() {
         when(repository.findById(99L)).thenReturn(Optional.empty());
 
@@ -81,6 +106,8 @@ class OfferServiceTests {
         assertThat(updated.requiredSkills()).containsExactly("Java", "Spring");
         // la date de publication d'origine est conservee
         assertThat(updated.publicationDate()).isEqualTo(LocalDate.now().minusDays(3));
+        // une modification ne republie pas l'offre
+        verify(events, never()).publishEvent(any(Object.class));
     }
 
     @Test
