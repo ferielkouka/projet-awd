@@ -1,13 +1,16 @@
 package tn.esprit.offerservice;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-// Désactivé : ce test démarre tout le contexte et nécessite PostgreSQL (offer_db) et Eureka.
-@Disabled("Nécessite PostgreSQL et Eureka en cours d'exécution")
+// Le contexte demarre avec H2 (src/test/resources/application.properties) : ni PostgreSQL, ni Eureka, ni Keycloak.
 @SpringBootTest
 class OfferServiceApplicationTests {
+
+    @MockitoBean
+    JwtDecoder jwtDecoder;
 
     @Test
     void contextLoads() {

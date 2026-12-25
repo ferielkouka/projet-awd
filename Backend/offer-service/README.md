@@ -8,12 +8,16 @@ Microservice de gestion des offres de stage et d'emploi (StudHire / JobConnect).
 | Port | `8084` |
 | Base PostgreSQL | `offer_db` (utilisateur `postgres`) |
 | Route via la Gateway | `/api/offers/**` |
-| Swagger UI | http://localhost:8084/swagger-ui/index.html |
+| Swagger UI | http://localhost:8084/swagger-ui.html |
+| Documentation technique | [`Documentation/Services/offer-service.md`](../../Documentation/Services/offer-service.md) |
 
 ## Prérequis
 - Java 17, PostgreSQL (port 5432) avec une base `offer_db` créée
 - Serveur Eureka démarré (`Backend/eureka-server`, port 8761)
 - Variable d'environnement `DB_PASSWORD` = mot de passe de l'utilisateur `postgres`
+- Keycloak (port 8180, realm `studhire`) pour les écritures, ou `SECURITY_ENABLED=false` en développement
+
+Autres variables (valeurs par défaut = localhost) : `DB_URL`, `DB_USERNAME`, `EUREKA_URL`, `KEYCLOAK_ISSUER_URI`.
 
 ## Lancement
 1. Démarrer `EurekaServerApplication`.
@@ -22,6 +26,10 @@ Microservice de gestion des offres de stage et d'emploi (StudHire / JobConnect).
 
 Les tables `offers` et `offer_required_skills` sont créées automatiquement (`ddl-auto=update`).
 Des offres de démonstration sont insérées au premier lancement (`offer.seed.enabled=true`).
+
+## Sécurité
+GET ouverts à tous. POST / PUT / DELETE : token Keycloak avec le rôle `ENTREPRISE` ou `ADMIN`
+(sans token → 401, rôle `ETUDIANT` → 403).
 
 ## Endpoints
 | Méthode | Endpoint | Description |
@@ -39,5 +47,12 @@ Entité `Offer` : id, companyId, title, description, type (`INTERNSHIP` / `JOB`)
 requiredSkills, educationLevel, salary, publicationDate, deadline, status (`ACTIVE` / `CLOSED` / `ARCHIVED`).
 `companyId` est une simple référence vers Company Service (pas de clé étrangère SQL).
 
+## Tests
+`mvnw test` (base H2 en mémoire, ni PostgreSQL ni Keycloak nécessaires).
+
+## Docker
+`mvnw clean install` puis `docker build -t offer-service .` (ou `docker compose up -d --build` à la racine).
+
 ## Tests Postman
 Importer `Offer-Service.postman_collection.json` (variable `baseUrl` = `http://localhost:8084`).
+Pour les POST / PUT / DELETE, ajouter l'en-tête `Authorization: Bearer <token>` (rôle ENTREPRISE).
