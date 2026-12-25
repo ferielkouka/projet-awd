@@ -1,0 +1,14 @@
+# A coller dans docker-compose.yml (sous services:), apres interview-service.
+# + ajouter "CREATE DATABASE ai_db;" dans docker/postgres/init.sql
+  ai-service:
+    build: ./Backend/ai-service
+    image: ${DOCKERHUB_USER:-studhire}/ai-service:1.0
+    ports: ["8087:8087"]
+    depends_on: *deps
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/ai_db
+      EUREKA_URL: http://eureka-server:8761/eureka
+      INSTANCE_HOST: ai-service
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/studhire
+      KEYCLOAK_JWKS_URI: http://keycloak:8080/realms/studhire/protocol/openid-connect/certs
+      RABBITMQ_HOST: rabbitmq
