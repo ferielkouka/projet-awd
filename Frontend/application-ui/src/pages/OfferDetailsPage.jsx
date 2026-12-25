@@ -10,6 +10,7 @@ import { formatSalary } from '../components/OfferCard'
 import { useSaved } from '../components/useSaved'
 import { Accordion, ErrorState, Loader } from '../components/ui'
 import ApplyModal from './ApplyModal'
+import AiMatchCard from './AiMatchCard'
 
 export default function OfferDetailsPage() {
   const { id } = useParams()
@@ -64,6 +65,8 @@ export default function OfferDetailsPage() {
             <p><CalendarClock size={14} /> <b>{t('offer.deadline')} :</b> {o.deadline ? formatDate(o.deadline) : t('offer.noDeadline')}</p>
             <p><b>{t('offer.published')} :</b> {formatDate(o.publicationDate)}</p>
           </Accordion>
+
+          {isStudent && <AiMatchCard offerId={o.id} />}
 
           {isStudent && (existing ? (
             <button className="btn btn-success btn-lg block" onClick={() => navigate('/applications')}>

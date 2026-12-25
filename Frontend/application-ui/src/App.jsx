@@ -8,6 +8,7 @@ import LoginPage from './pages/LoginPage'
 import MyApplicationsPage from './pages/MyApplicationsPage'
 import OfferDetailsPage from './pages/OfferDetailsPage'
 import ProfilePage from './pages/ProfilePage'
+import RecommendationsPage from './pages/RecommendationsPage'
 import RecruiterPage from './pages/RecruiterPage'
 import SavedPage from './pages/SavedPage'
 
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="offers/:id" element={<OfferDetailsPage />} />
         {isStudent && <Route path="applications" element={<MyApplicationsPage />} />}
         {isStudent && <Route path="saved" element={<SavedPage />} />}
+        {isStudent && <Route path="recommendations" element={<RecommendationsPage />} />}
         {isRecruiter && <Route path="recruiter" element={<RecruiterPage />} />}
         {(isStudent || isRecruiter) && <Route path="interviews" element={<InterviewsPage />} />}
         <Route path="profile" element={<ProfilePage />} />
