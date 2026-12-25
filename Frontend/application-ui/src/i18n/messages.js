@@ -3,7 +3,7 @@ export const messages = {
   fr: {
     appName: 'StudHire',
     greeting: { morning: 'Bonjour', afternoon: 'Bon après-midi', evening: 'Bonsoir' },
-    nav: { home: 'Offres', applications: 'Candidatures', saved: 'Favoris', profile: 'Profil', recruiter: 'Recrutement', interviews: 'Entretiens' },
+    nav: { home: 'Offres', applications: 'Candidatures', saved: 'Favoris', profile: 'Profil', recruiter: 'Recrutement', interviews: 'Entretiens', ai: 'IA' },
     login: {
       titleA: 'Trouve le', titleHighlight: 'bon stage', titleB: 'sans défiler à l’infini.',
       subtitle: 'Postule aux offres qui correspondent à ton profil, suis chaque candidature en temps réel et avance dans ta carrière avec confiance.',
@@ -65,6 +65,17 @@ export const messages = {
       onlyAccepted: 'Un entretien se planifie uniquement pour une candidature acceptée.',
     },
     saved: { title: 'Offres enregistrées', empty: 'Enregistre des offres avec le marque-page pour les retrouver ici.' },
+    ai: {
+      title: 'Recommandations IA', subtitle: 'Les offres qui correspondent le mieux à ton CV, avec un score expliqué.',
+      recommended: 'Offres recommandées', none: 'Aucune offre à recommander pour le moment.',
+      cvAnalysis: 'Analyse de mon CV', level: 'Niveau estimé', extracted: 'Compétences détectées',
+      levels: { JUNIOR: 'Junior', INTERMEDIAIRE: 'Intermédiaire', SENIOR: 'Senior' },
+      compat: 'Compatibilité IA', matched: 'Compétences correspondantes', missing: 'Compétences manquantes',
+      similarity: 'Similarité du profil', hint: 'Le score est une aide à la décision, pas un verdict.',
+      bestCandidates: 'Meilleurs candidats (IA)', noCandidates: 'Aucun CV à comparer.',
+      down: 'Le service IA est indisponible pour le moment.', noCv: 'Aucun CV trouvé : ajoute ton CV pour obtenir un score.',
+      uuid: 'Le score IA nécessite un identifiant numérique (pas encore disponible avec Keycloak).',
+    },
     profile: {
       title: 'Profil & préférences', language: 'Langue', theme: 'Apparence', light: 'Clair', dark: 'Sombre', system: 'Système',
       role: 'Rôle', id: 'Identifiant', logout: 'Se déconnecter', mode: 'Mode d’authentification',
@@ -80,7 +91,7 @@ export const messages = {
   en: {
     appName: 'StudHire',
     greeting: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening' },
-    nav: { home: 'Jobs', applications: 'Applications', saved: 'Saved', profile: 'Profile', recruiter: 'Hiring', interviews: 'Interviews' },
+    nav: { home: 'Jobs', applications: 'Applications', saved: 'Saved', profile: 'Profile', recruiter: 'Hiring', interviews: 'Interviews', ai: 'AI' },
     login: {
       titleA: 'Find the', titleHighlight: 'right internship', titleB: 'without endless scrolling.',
       subtitle: 'Apply to offers that match your skills, track every application in real time and grow your career with confidence.',
@@ -142,6 +153,17 @@ export const messages = {
       onlyAccepted: 'An interview can only be scheduled for an accepted application.',
     },
     saved: { title: 'Saved offers', empty: 'Bookmark offers to find them here.' },
+    ai: {
+      title: 'AI recommendations', subtitle: 'The offers that best match your resume, with an explained score.',
+      recommended: 'Recommended offers', none: 'No offer to recommend yet.',
+      cvAnalysis: 'My resume analysis', level: 'Estimated level', extracted: 'Detected skills',
+      levels: { JUNIOR: 'Junior', INTERMEDIAIRE: 'Intermediate', SENIOR: 'Senior' },
+      compat: 'AI match', matched: 'Matching skills', missing: 'Missing skills',
+      similarity: 'Profile similarity', hint: 'The score helps you decide, it is not a verdict.',
+      bestCandidates: 'Best candidates (AI)', noCandidates: 'No resume to compare.',
+      down: 'The AI service is unavailable right now.', noCv: 'No resume found: add your resume to get a score.',
+      uuid: 'The AI score needs a numeric ID (not available with Keycloak yet).',
+    },
     profile: {
       title: 'Profile & settings', language: 'Language', theme: 'Appearance', light: 'Light', dark: 'Dark', system: 'System',
       role: 'Role', id: 'ID', logout: 'Sign out', mode: 'Authentication mode',

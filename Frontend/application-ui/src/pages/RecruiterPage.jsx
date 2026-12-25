@@ -7,6 +7,7 @@ import { useI18n } from '../i18n/I18nProvider'
 import OfferArt from '../components/OfferArt'
 import { EmptyState, ErrorState, Loader, Modal, StatusBadge, useErrorText, useToast } from '../components/ui'
 import PlanInterviewModal from './PlanInterviewModal'
+import AiCandidates from './AiCandidates'
 
 export default function RecruiterPage() {
   const { user } = useAuth()
@@ -29,7 +30,7 @@ export default function RecruiterPage() {
       )}
       {companyId && (offer
         ? <OfferApplications offer={offer} onBack={() => setOffer(null)} />
-        : <CompanyOffers companyId={companyId} onOpen={setOffer} />)}
+        : <><CompanyOffers companyId={companyId} onOpen={setOffer} /><AiCandidates companyId={companyId} /></>)}
     </div>
   )
 }

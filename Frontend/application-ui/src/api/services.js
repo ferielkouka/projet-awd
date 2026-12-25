@@ -25,6 +25,14 @@ export const cvsApi = {
   get: (id) => request(`/api/cvs/${id}`),
 }
 
+// ai-service (Python / FastAPI) : recommandations et score de compatibilité
+export const aiApi = {
+  recommendations: (studentId, top = 5) => request(`/api/ai/recommendations/student/${studentId}?top=${top}`),
+  match: (studentId, offerId) => request(`/api/ai/match/${studentId}/offer/${offerId}`),
+  company: (companyId) => request(`/api/ai/recommendations/company/${companyId}`),
+  cvAnalysis: (cvId) => request(`/api/ai/cv-analysis/${cvId}`),
+}
+
 // interview-service (le microservice de Feriel) : entretiens + feedback
 export const interviewsApi = {
   all: () => request('/api/interviews'),
