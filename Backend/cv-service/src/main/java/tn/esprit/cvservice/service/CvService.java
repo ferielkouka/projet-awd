@@ -2,6 +2,7 @@ package tn.esprit.cvservice.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.cvservice.dto.CvPatchRequest;
@@ -12,7 +13,10 @@ import tn.esprit.cvservice.entity.Cv;
 import tn.esprit.cvservice.exception.ConflictException;
 import tn.esprit.cvservice.exception.ResourceNotFoundException;
 import tn.esprit.cvservice.mapper.CvMapper;
+import tn.esprit.cvservice.messaging.CvEvent;
+import tn.esprit.cvservice.messaging.RabbitMQConfig;
 import tn.esprit.cvservice.repository.CvRepository;
+import tn.esprit.cvservice.security.CvAccessGuard;
 
 import java.util.List;
 
@@ -20,6 +24,8 @@ import java.util.List;
  * Règles métier du CV Service.
  * Les méthodes retournent des DTO construits à l'intérieur de la transaction
  * (les compétences sont chargées paresseusement).
+ * Les droits (propriétaire, recruteur, admin) sont vérifiés par {@link CvAccessGuard}.
+ * Les événements cv.* partent sur RabbitMQ après le commit (voir CvEventPublisher).
  */
 @Service
 public class CvService {
@@ -28,21 +34,27 @@ public class CvService {
 
     private final CvRepository repository;
     private final PdfService pdfService;
+    private final CvAccessGuard accessGuard;
+    private final ApplicationEventPublisher events;
 
-    public CvService(CvRepository repository, PdfService pdfService) {
+    public CvService(CvRepository repository, PdfService pdfService,
+                     CvAccessGuard accessGuard, ApplicationEventPublisher events) {
         this.repository = repository;
         this.pdfService = pdfService;
+        this.accessGuard = accessGuard;
+        this.events = events;
     }
 
     @Transactional
     public CvResponse create(CvRequest request) {
+        String studentId = accessGuard.resolveOwner(request.studentId());
         String title = request.title().trim();
-        if (repository.existsByStudentIdAndTitleIgnoreCase(request.studentId(), title)) {
-            throw new ConflictException("L'étudiant " + request.studentId()
+        if (repository.existsByStudentIdAndTitleIgnoreCase(studentId, title)) {
+            throw new ConflictException("L'étudiant " + studentId
                     + " possède déjà un CV intitulé « " + title + " »");
         }
         Cv cv = new Cv();
-        cv.setStudentId(request.studentId());
+        cv.setStudentId(studentId);
         cv.setTitle(title);
         cv.setSummary(clean(request.summary()));
         cv.setEducation(clean(request.education()));
@@ -52,21 +64,28 @@ public class CvService {
         cv.replaceSkills(CvMapper.toSkills(request.skills()));
 
         Cv saved = repository.save(cv);
+        events.publishEvent(CvEvent.of(RabbitMQConfig.CV_CREATED, saved));
         log.info("CV {} créé pour l'étudiant {}", saved.getId(), saved.getStudentId());
         return CvMapper.toResponse(saved);
     }
 
     @Transactional(readOnly = true)
     public CvResponse get(Long id) {
-        return CvMapper.toResponse(find(id));
+        Cv cv = find(id);
+        accessGuard.checkCanRead(cv);
+        return CvMapper.toResponse(cv);
     }
 
-    /** Liste tous les CV, ou seulement ceux d'un étudiant si studentId est fourni. */
+    /**
+     * Liste les CV, filtrés par étudiant si studentId est fourni.
+     * Un étudiant ne voit que les siens ; recruteurs et admins voient tout.
+     */
     @Transactional(readOnly = true)
-    public List<CvResponse> list(Long studentId) {
-        List<Cv> cvs = studentId == null
+    public List<CvResponse> list(String studentId) {
+        String filter = accessGuard.resolveListFilter(studentId);
+        List<Cv> cvs = filter == null
                 ? repository.findAllByOrderByIdAsc()
-                : repository.findByStudentIdOrderByIdAsc(studentId);
+                : repository.findByStudentIdOrderByIdAsc(filter);
         return cvs.stream().map(CvMapper::toResponse).toList();
     }
 
@@ -74,6 +93,7 @@ public class CvService {
     @Transactional
     public CvResponse replace(Long id, CvUpdateRequest request) {
         Cv cv = find(id);
+        accessGuard.checkCanWrite(cv);
         changeTitle(cv, request.title().trim());
         cv.setSummary(clean(request.summary()));
         cv.setEducation(clean(request.education()));
@@ -82,13 +102,14 @@ public class CvService {
         cv.setFileUrl(clean(request.fileUrl()));
         cv.replaceSkills(CvMapper.toSkills(request.skills()));
         log.info("CV {} remplacé", id);
-        return CvMapper.toResponse(cv);
+        return saveChanges(cv);
     }
 
     /** PATCH : ne modifie que les champs présents dans la requête. */
     @Transactional
     public CvResponse patch(Long id, CvPatchRequest request) {
         Cv cv = find(id);
+        accessGuard.checkCanWrite(cv);
         if (request.title() != null) {
             changeTitle(cv, request.title().trim());
         }
@@ -111,19 +132,30 @@ public class CvService {
             cv.replaceSkills(CvMapper.toSkills(request.skills()));
         }
         log.info("CV {} modifié partiellement", id);
-        return CvMapper.toResponse(cv);
+        return saveChanges(cv);
     }
 
     @Transactional
     public void delete(Long id) {
         Cv cv = find(id);
+        accessGuard.checkCanWrite(cv);
         repository.delete(cv);
+        events.publishEvent(CvEvent.of(RabbitMQConfig.CV_DELETED, cv));
         log.info("CV {} supprimé", id);
     }
 
     @Transactional(readOnly = true)
     public byte[] generatePdf(Long id) {
-        return pdfService.generate(find(id));
+        Cv cv = find(id);
+        accessGuard.checkCanRead(cv);
+        return pdfService.generate(cv);
+    }
+
+    /** Écrit tout de suite en base : la réponse contient ainsi le nouvel updatedAt (@PreUpdate). */
+    private CvResponse saveChanges(Cv cv) {
+        repository.flush();
+        events.publishEvent(CvEvent.of(RabbitMQConfig.CV_UPDATED, cv));
+        return CvMapper.toResponse(cv);
     }
 
     private Cv find(Long id) {

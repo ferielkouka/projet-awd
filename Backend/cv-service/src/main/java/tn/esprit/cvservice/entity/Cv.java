@@ -21,8 +21,9 @@ import java.util.List;
 /**
  * CV d'un étudiant.
  * <p>
- * {@code studentId} est une simple référence vers le User Service : il n'existe aucune
- * clé étrangère vers la base d'un autre service (Database per Service).
+ * {@code studentId} est l'identifiant Keycloak de l'étudiant (claim « sub », un UUID).
+ * C'est une simple référence : aucune clé étrangère vers la base d'un autre service
+ * (Database per Service).
  */
 @Entity
 @Table(name = "cv",
@@ -34,8 +35,8 @@ public class Cv {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "student_id", nullable = false)
-    private Long studentId;
+    @Column(name = "student_id", nullable = false, length = 64)
+    private String studentId;
 
     @Column(nullable = false, length = 150)
     private String title;
@@ -99,11 +100,11 @@ public class Cv {
         this.id = id;
     }
 
-    public Long getStudentId() {
+    public String getStudentId() {
         return studentId;
     }
 
-    public void setStudentId(Long studentId) {
+    public void setStudentId(String studentId) {
         this.studentId = studentId;
     }
 

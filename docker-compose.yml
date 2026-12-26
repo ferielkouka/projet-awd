@@ -92,22 +92,17 @@ services:
     # relance si PostgreSQL n'est pas encore pret au premier demarrage
     restart: on-failure
 
-  # cv-service n'a pas encore de Dockerfile : il est ecrit ici, sans toucher a son code.
   cv-service:
-    build:
-      context: ./Backend/cv-service
-      dockerfile_inline: |
-        FROM eclipse-temurin:17-jre
-        EXPOSE 8082
-        ADD target/cv-service-1.0.0.jar app.jar
-        ENTRYPOINT ["java", "-jar", "/app.jar"]
+    build: ./Backend/cv-service
     image: ${DOCKERHUB_USER:-studhire}/cv-service:1.0
     ports: ["8082:8082"]
     depends_on: *deps
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cv_db
+      <<: *jwt
+      DB_URL: jdbc:postgresql://postgres:5432/cv_db
       DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       EUREKA_URL: http://eureka-server:8761/eureka
+      RABBITMQ_HOST: rabbitmq
 
   company-service:
     build: ./Backend/company-service

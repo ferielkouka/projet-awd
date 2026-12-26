@@ -36,6 +36,18 @@ public class GlobalExceptionHandler {
         return respond(HttpStatus.NOT_FOUND, ex.getMessage(), request, null);
     }
 
+    /** 400 : requête bien formée mais incomplète pour l'appelant (ex. studentId manquant pour un ADMIN). */
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ProblemDetail> handleBadRequest(BadRequestException ex, HttpServletRequest request) {
+        return respond(HttpStatus.BAD_REQUEST, ex.getMessage(), request, null);
+    }
+
+    /** 403 : utilisateur connecté, mais le CV appartient à un autre étudiant. */
+    @ExceptionHandler(ForbiddenOperationException.class)
+    public ResponseEntity<ProblemDetail> handleForbidden(ForbiddenOperationException ex, HttpServletRequest request) {
+        return respond(HttpStatus.FORBIDDEN, ex.getMessage(), request, null);
+    }
+
     /** 409 : doublon ou état incompatible. */
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ProblemDetail> handleConflict(ConflictException ex, HttpServletRequest request) {

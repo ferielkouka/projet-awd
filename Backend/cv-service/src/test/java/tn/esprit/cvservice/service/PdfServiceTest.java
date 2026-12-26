@@ -16,7 +16,7 @@ class PdfServiceTest {
     void generate_returnsAValidPdf() {
         Cv cv = new Cv();
         cv.setId(1L);
-        cv.setStudentId(4L);
+        cv.setStudentId("4d2441b7-2427-4002-9682-ef413c9978e7");
         cv.setTitle("CV Data Scientist");
         cv.setSummary("Étudiant ingénieur passionné par la data");
         cv.setLanguages("Français, Arabe, Anglais");
@@ -34,7 +34,7 @@ class PdfServiceTest {
     @Test
     void generate_acceptsEmptyOptionalFields() {
         Cv cv = new Cv();
-        cv.setStudentId(1L);
+        cv.setStudentId("4");
         cv.setTitle("CV minimal");
 
         byte[] pdf = pdfService.generate(cv);
