@@ -4,3 +4,4 @@ CREATE DATABASE application_db;
 CREATE DATABASE offer_db;
 CREATE DATABASE cv_db;
 CREATE DATABASE company_db;
+CREATE DATABASE user_db;
