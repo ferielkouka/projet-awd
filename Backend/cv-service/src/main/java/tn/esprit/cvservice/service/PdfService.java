@@ -34,7 +34,7 @@ public class PdfService {
             Font footerFont = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 9);
 
             document.add(new Paragraph(nullToEmpty(cv.getTitle()), titleFont));
-            document.add(new Paragraph("Étudiant n° " + cv.getStudentId(), bodyFont));
+            document.add(new Paragraph("Référence étudiant : " + cv.getStudentId(), bodyFont));
 
             addSection(document, "Résumé professionnel", cv.getSummary(), sectionFont, bodyFont);
             addSection(document, "Formation", cv.getEducation(), sectionFont, bodyFont);
@@ -64,7 +64,7 @@ public class PdfService {
     /** Génère un petit PDF de test : utilisé par l'indicateur de santé du moteur PDF. */
     public byte[] probe() {
         Cv probe = new Cv();
-        probe.setStudentId(0L);
+        probe.setStudentId("health-probe");
         probe.setTitle("Health probe");
         return generate(probe);
     }

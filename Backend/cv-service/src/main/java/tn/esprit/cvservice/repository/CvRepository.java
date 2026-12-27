@@ -12,9 +12,9 @@ public interface CvRepository extends JpaRepository<Cv, Long> {
     List<Cv> findAllByOrderByIdAsc();
 
     @EntityGraph(attributePaths = "skills")
-    List<Cv> findByStudentIdOrderByIdAsc(Long studentId);
+    List<Cv> findByStudentIdOrderByIdAsc(String studentId);
 
-    boolean existsByStudentIdAndTitleIgnoreCase(Long studentId, String title);
+    boolean existsByStudentIdAndTitleIgnoreCase(String studentId, String title);
 
-    boolean existsByStudentIdAndTitleIgnoreCaseAndIdNot(Long studentId, String title, Long id);
+    boolean existsByStudentIdAndTitleIgnoreCaseAndIdNot(String studentId, String title, Long id);
 }

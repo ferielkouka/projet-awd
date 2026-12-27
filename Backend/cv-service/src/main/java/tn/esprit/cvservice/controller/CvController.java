@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ContentDisposition;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import tn.esprit.cvservice.config.OpenApiConfig;
 import tn.esprit.cvservice.dto.CvPatchRequest;
 import tn.esprit.cvservice.dto.CvRequest;
 import tn.esprit.cvservice.dto.CvResponse;
@@ -39,6 +41,13 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/cvs")
 @Tag(name = "CV", description = "Gestion des CV des étudiants")
+@SecurityRequirement(name = OpenApiConfig.BEARER)
+@ApiResponses({
+        @ApiResponse(responseCode = "401", description = "Token absent, expiré ou invalide",
+                content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
+        @ApiResponse(responseCode = "403", description = "Rôle insuffisant, ou CV d'un autre étudiant",
+                content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+})
 public class CvController {
 
     private static final String PROBLEM_JSON = "application/problem+json";
@@ -51,7 +60,8 @@ public class CvController {
 
     @PostMapping
     @Operation(summary = "Créer un CV",
-            description = "Retourne 201 Created et l'en-tête Location vers le nouveau CV.")
+            description = "Retourne 201 Created et l'en-tête Location. Le propriétaire est l'étudiant du token ; "
+                    + "studentId n'est obligatoire que pour un ADMIN.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "CV créé"),
             @ApiResponse(responseCode = "400", description = "Données invalides",
@@ -66,11 +76,11 @@ public class CvController {
 
     @GetMapping
     @Operation(summary = "Lister les CV",
-            description = "Filtre optionnel par étudiant : GET /api/cvs?studentId=4")
+            description = "Étudiant : ses propres CV. Recruteur / admin : tous, avec filtre optionnel ?studentId={uuid}.")
     @ApiResponse(responseCode = "200", description = "Liste des CV (éventuellement vide)")
     public List<CvResponse> list(
-            @Parameter(description = "Identifiant de l'étudiant (référence User Service)")
-            @RequestParam(name = "studentId", required = false) Long studentId) {
+            @Parameter(description = "Identifiant Keycloak de l'étudiant (UUID, claim « sub » du token)")
+            @RequestParam(name = "studentId", required = false) String studentId) {
         return service.list(studentId);
     }
 
@@ -89,7 +99,7 @@ public class CvController {
     @Operation(summary = "Lister les CV d'un étudiant",
             description = "Endpoint du contrat d'équipe, équivalent à GET /api/cvs?studentId={studentId}.")
     @ApiResponse(responseCode = "200", description = "Liste des CV de l'étudiant (éventuellement vide)")
-    public List<CvResponse> byStudent(@PathVariable("studentId") Long studentId) {
+    public List<CvResponse> byStudent(@PathVariable("studentId") String studentId) {
         return service.list(studentId);
     }
 

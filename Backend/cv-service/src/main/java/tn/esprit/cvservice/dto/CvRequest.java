@@ -2,17 +2,20 @@ package tn.esprit.cvservice.dto;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
-/** Corps de POST /api/cvs : création d'un CV. */
+/**
+ * Corps de POST /api/cvs : création d'un CV.
+ * studentId (UUID Keycloak) est facultatif pour un étudiant connecté : il est lu dans son token.
+ * Il est obligatoire pour un ADMIN, et en mode dev (SECURITY_ENABLED=false).
+ */
 public record CvRequest(
-        @NotNull(message = "studentId est obligatoire")
-        @Positive(message = "studentId doit être un entier positif")
-        Long studentId,
+        @Pattern(regexp = "[A-Za-z0-9-]{1,64}",
+                message = "studentId doit être un identifiant Keycloak (UUID) : lettres, chiffres et tirets, 64 caractères max")
+        String studentId,
 
         @NotBlank(message = "Le titre est obligatoire")
         @Size(max = 150, message = "Le titre ne doit pas dépasser 150 caractères")

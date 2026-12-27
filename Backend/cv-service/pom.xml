@@ -14,7 +14,7 @@
     <artifactId>cv-service</artifactId>
     <version>1.0.0</version>
     <name>cv-service</name>
-    <description>Microservice CV du projet StudHire / JobConnect (API REST, Eureka, PostgreSQL)</description>
+    <description>Microservice CV du projet StudHire / JobConnect (API REST, Eureka, PostgreSQL, Keycloak, RabbitMQ)</description>
 
     <properties>
         <java.version>17</java.version>
@@ -47,6 +47,23 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Sécurité : Resource Server OAuth2 (JWT Keycloak, realm studhire) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+        </dependency>
+
+        <!-- Communication asynchrone : événements cv.* sur RabbitMQ
+             (starter renommé dans Spring Boot 4.2 : "starter-amqp" ne contient plus RabbitTemplate) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-rabbitmq</artifactId>
+        </dependency>
+
         <!-- Service Discovery (chapitre 4) -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
@@ -77,6 +94,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

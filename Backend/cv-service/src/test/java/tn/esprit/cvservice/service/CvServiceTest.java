@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import tn.esprit.cvservice.dto.CvPatchRequest;
 import tn.esprit.cvservice.dto.CvRequest;
 import tn.esprit.cvservice.dto.CvResponse;
@@ -14,6 +15,7 @@ import tn.esprit.cvservice.entity.SkillLevel;
 import tn.esprit.cvservice.exception.ConflictException;
 import tn.esprit.cvservice.exception.ResourceNotFoundException;
 import tn.esprit.cvservice.repository.CvRepository;
+import tn.esprit.cvservice.security.CvAccessGuard;
 
 import java.util.List;
 import java.util.Optional;
@@ -28,26 +30,35 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class CvServiceTest {
 
+    private static final String STUDENT = "4d2441b7-2427-4002-9682-ef413c9978e7";
+
     @Mock
     private CvRepository repository;
+
+    @Mock
+    private CvAccessGuard accessGuard;
+
+    @Mock
+    private ApplicationEventPublisher events;
 
     private CvService service;
 
     @BeforeEach
     void setUp() {
-        service = new CvService(repository, new PdfService());
+        service = new CvService(repository, new PdfService(), accessGuard, events);
     }
 
     @Test
     void create_savesTheCvAndReturnsItsRepresentation() {
-        CvRequest request = new CvRequest(7L, "  CV Data  ", "Résumé", null, null, "Français", null,
+        CvRequest request = new CvRequest(STUDENT, "  CV Data  ", "Résumé", null, null, "Français", null,
                 List.of(new SkillDto("Python", SkillLevel.ADVANCED)));
-        when(repository.existsByStudentIdAndTitleIgnoreCase(7L, "CV Data")).thenReturn(false);
+        when(accessGuard.resolveOwner(STUDENT)).thenReturn(STUDENT);
+        when(repository.existsByStudentIdAndTitleIgnoreCase(STUDENT, "CV Data")).thenReturn(false);
         when(repository.save(any(Cv.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         CvResponse response = service.create(request);
 
-        assertEquals(7L, response.studentId());
+        assertEquals(STUDENT, response.studentId());
         assertEquals("CV Data", response.title());
         assertEquals(1, response.skills().size());
         assertEquals("Python", response.skills().get(0).skillName());
@@ -55,8 +66,9 @@ class CvServiceTest {
 
     @Test
     void create_withDuplicateTitle_throwsConflictAndSavesNothing() {
-        CvRequest request = new CvRequest(7L, "CV Data", null, null, null, null, null, null);
-        when(repository.existsByStudentIdAndTitleIgnoreCase(7L, "CV Data")).thenReturn(true);
+        CvRequest request = new CvRequest(STUDENT, "CV Data", null, null, null, null, null, null);
+        when(accessGuard.resolveOwner(STUDENT)).thenReturn(STUDENT);
+        when(repository.existsByStudentIdAndTitleIgnoreCase(STUDENT, "CV Data")).thenReturn(true);
 
         assertThrows(ConflictException.class, () -> service.create(request));
 
@@ -74,7 +86,7 @@ class CvServiceTest {
     void patch_changesOnlyTheProvidedFields() {
         Cv cv = existingCv();
         when(repository.findById(1L)).thenReturn(Optional.of(cv));
-        when(repository.existsByStudentIdAndTitleIgnoreCaseAndIdNot(7L, "Nouveau titre", 1L)).thenReturn(false);
+        when(repository.existsByStudentIdAndTitleIgnoreCaseAndIdNot(STUDENT, "Nouveau titre", 1L)).thenReturn(false);
         CvPatchRequest patch = new CvPatchRequest("Nouveau titre", null, null, null, null, null, null);
 
         CvResponse response = service.patch(1L, patch);
@@ -87,7 +99,7 @@ class CvServiceTest {
     void patch_withTitleUsedByAnotherCv_throwsConflict() {
         Cv cv = existingCv();
         when(repository.findById(1L)).thenReturn(Optional.of(cv));
-        when(repository.existsByStudentIdAndTitleIgnoreCaseAndIdNot(7L, "Autre CV", 1L)).thenReturn(true);
+        when(repository.existsByStudentIdAndTitleIgnoreCaseAndIdNot(STUDENT, "Autre CV", 1L)).thenReturn(true);
         CvPatchRequest patch = new CvPatchRequest("Autre CV", null, null, null, null, null, null);
 
         assertThrows(ConflictException.class, () -> service.patch(1L, patch));
@@ -105,7 +117,7 @@ class CvServiceTest {
     private Cv existingCv() {
         Cv cv = new Cv();
         cv.setId(1L);
-        cv.setStudentId(7L);
+        cv.setStudentId(STUDENT);
         cv.setTitle("Ancien titre");
         cv.setSummary("Résumé initial");
         return cv;
