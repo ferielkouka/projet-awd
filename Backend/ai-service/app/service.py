@@ -32,7 +32,7 @@ class AIRecommendationService:
         return analysis
 
     # ---------- matching etudiant / offre ----------
-    def compute_compatibility(self, student_id: int, offer_id: int):
+    def compute_compatibility(self, student_id: str, offer_id: int):
         cv = self.cvs.get_cv_of_student(student_id, self.token)
         offer = self.offers.get_offer(offer_id, self.token)
         # Competences du CV = declarees + trouvees dans le texte (resume, experience, formation)
@@ -41,7 +41,7 @@ class AIRecommendationService:
                 "offerTitle": offer.get("title"), **result}
 
     # ---------- recommandations pour un etudiant ----------
-    def generate_recommendations(self, student_id: int, top: int = 5):
+    def generate_recommendations(self, student_id: str, top: int = 5):
         """Renvoie les recommandations enregistrees ; sinon les calcule et les enregistre."""
         saved = (self.db.query(Recommendation).filter_by(student_id=student_id)
                  .order_by(Recommendation.compatibility_score.desc()).all())

@@ -13,7 +13,8 @@ from app.main import app
 from app.scoring import compute_compatibility, experience_level
 from app.service import clear_recommendations
 
-CV = {"id": 1, "studentId": 4, "title": "Developpeur Java",
+STUDENT = "3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90"   # id Keycloak (UUID)
+CV = {"id": 1, "studentId": STUDENT, "title": "Developpeur Java",
       "summary": "Etudiant passionne par le backend et Docker",
       "skills": [{"skillName": "Java", "level": "ADVANCED"},
                  {"skillName": "Spring Boot", "level": "INTERMEDIATE"}]}
@@ -24,7 +25,7 @@ OFFERS = [
      "requiredSkills": ["Angular"], "status": "OPEN"},
     {"id": 4, "companyId": 8, "title": "Offre fermee", "requiredSkills": ["Java"], "status": "CLOSED"},
 ]
-FAKE = {("cv-service", "/api/cvs/1"): CV, ("cv-service", "/api/cvs/student/4"): [CV],
+FAKE = {("cv-service", "/api/cvs/1"): CV, ("cv-service", f"/api/cvs/student/{STUDENT}"): [CV],
         ("cv-service", "/api/cvs"): [CV], ("offer-service", "/api/offers"): OFFERS,
         ("offer-service", "/api/offers/company/7"): OFFERS[:2]}
 FAKE.update({("offer-service", f"/api/offers/{o['id']}"): o for o in OFFERS})
@@ -59,20 +60,20 @@ def test_niveau_experience():
 
 
 def test_match_200_et_404():
-    assert api.get("/api/ai/match/4/offer/2").status_code == 200
-    assert api.get("/api/ai/match/4/offer/99").status_code == 404
+    assert api.get(f"/api/ai/match/{STUDENT}/offer/2").status_code == 200
+    assert api.get(f"/api/ai/match/{STUDENT}/offer/99").status_code == 404
     assert api.get("/api/ai/match/99/offer/2").status_code == 404
 
 
 def test_recommandations_etudiant_triees_sans_offre_fermee():
-    body = api.get("/api/ai/recommendations/student/4").json()
+    body = api.get(f"/api/ai/recommendations/student/{STUDENT}").json()
     assert [r["offerId"] for r in body] == [2, 3]
     assert body[0]["compatibilityScore"] > body[1]["compatibilityScore"]
 
 
 def test_recommandations_entreprise():
     body = api.get("/api/ai/recommendations/company/7").json()
-    assert body[0]["offerId"] == 2 and body[0]["candidates"][0]["studentId"] == 4
+    assert body[0]["offerId"] == 2 and body[0]["candidates"][0]["studentId"] == STUDENT
 
 
 def test_analyse_cv_extrait_docker_du_texte():
@@ -85,7 +86,7 @@ def test_503_si_service_arrete(monkeypatch):
     def down(*a):
         raise clients.ServiceUnavailable("cv-service ne repond pas")
     monkeypatch.setattr(clients, "_get", down)
-    assert api.get("/api/ai/match/4/offer/2").status_code == 503
+    assert api.get(f"/api/ai/match/{STUDENT}/offer/2").status_code == 503
 
 
 def test_securite_401_et_403(monkeypatch):
@@ -99,11 +100,24 @@ def test_securite_401_et_403(monkeypatch):
     monkeypatch.setattr(security.jwt, "decode", lambda *a, **k: {"realm_access": {"roles": ["ETUDIANT"]}})
     h = {"Authorization": "Bearer faux"}
     assert api.get("/api/ai/recommendations/company/7", headers=h).status_code == 403  # etudiant
-    assert api.get("/api/ai/recommendations/student/4", headers=h).status_code == 200
+    assert api.get(f"/api/ai/recommendations/student/{STUDENT}", headers=h).status_code == 200
 
 
 def test_competence_du_resume_comptee():
     """Docker n'est pas declare dans les skills du CV mais apparait dans le resume : il compte."""
-    r = api.get("/api/ai/match/4/offer/2").json()
+    r = api.get(f"/api/ai/match/{STUDENT}/offer/2").json()
     assert r["matchedSkills"] == ["Java", "Spring Boot", "Docker"]
     assert r["missingSkills"] == []
+
+
+def test_profil_user_service_en_erreur_ignore(monkeypatch):
+    """Si user-service repond une erreur (ex. 400), les recommandations sont quand meme calculees."""
+    import httpx
+    real = clients._get
+
+    def fake(app_name, path, token):
+        if app_name == "user-service":
+            raise httpx.HTTPStatusError("400", request=None, response=None)
+        return real(app_name, path, token)
+    monkeypatch.setattr(clients, "_get", fake)
+    assert api.get(f"/api/ai/recommendations/student/{STUDENT}").status_code == 200

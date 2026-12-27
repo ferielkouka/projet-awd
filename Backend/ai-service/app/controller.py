@@ -11,7 +11,7 @@ router = APIRouter(prefix="/api/ai", tags=["AI Recommendation"])
 
 @router.get("/recommendations/student/{student_id}",
             summary="Offres recommandees a un etudiant (triees par score)")
-def get_recommendations(student_id: int, top: int = 5, db: Session = Depends(get_db),
+def get_recommendations(student_id: str, top: int = 5, db: Session = Depends(get_db),
                         token=Depends(require_roles("ETUDIANT", "ADMIN"))):
     recos = AIRecommendationService(db, token).generate_recommendations(student_id, top)
     return [{"id": r.id, "studentId": r.student_id, "offerId": r.offer_id,
@@ -20,7 +20,7 @@ def get_recommendations(student_id: int, top: int = 5, db: Session = Depends(get
 
 @router.get("/match/{student_id}/offer/{offer_id}",
             summary="Score de compatibilite explicable entre un etudiant et une offre")
-def match_student_offer(student_id: int, offer_id: int, db: Session = Depends(get_db),
+def match_student_offer(student_id: str, offer_id: int, db: Session = Depends(get_db),
                         token=Depends(require_roles("ETUDIANT", "ENTREPRISE", "ADMIN"))):
     return AIRecommendationService(db, token).compute_compatibility(student_id, offer_id)
 

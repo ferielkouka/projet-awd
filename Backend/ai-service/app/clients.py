@@ -46,11 +46,11 @@ def _get(app_name: str, path: str, token: str | None):
 
 
 class UserServiceClient:
-    def get_student_profile(self, student_id: int, token=None):
-        """Profil etudiant. Optionnel : si user-service est absent, on continue sans."""
+    def get_student_profile(self, student_id: str, token=None):
+        """Profil etudiant. Optionnel : si user-service est absent ou refuse, on continue sans."""
         try:
             return _get("user-service", f"/api/users/{student_id}", token)
-        except (ServiceUnavailable, NotFound):
+        except Exception:
             return None
 
 
@@ -58,7 +58,7 @@ class CVServiceClient:
     def get_cv(self, cv_id: int, token=None):
         return _get("cv-service", f"/api/cvs/{cv_id}", token)
 
-    def get_cv_of_student(self, student_id: int, token=None):
+    def get_cv_of_student(self, student_id: str, token=None):
         cvs = _get("cv-service", f"/api/cvs/student/{student_id}", token)
         if not cvs:
             raise NotFound(f"Aucun CV pour l'etudiant {student_id}")
