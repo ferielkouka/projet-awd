@@ -74,7 +74,7 @@ export const messages = {
       similarity: 'Similarité du profil', hint: 'Le score est une aide à la décision, pas un verdict.',
       bestCandidates: 'Meilleurs candidats (IA)', noCandidates: 'Aucun CV à comparer.',
       down: 'Le service IA est indisponible pour le moment.', noCv: 'Aucun CV trouvé : ajoute ton CV pour obtenir un score.',
-      uuid: 'Le score IA nécessite un identifiant numérique (pas encore disponible avec Keycloak).',
+      uuid: 'Le score IA nécessite un identifiant étudiant valide : reconnecte-toi.',
     },
     profile: {
       title: 'Profil & préférences', language: 'Langue', theme: 'Apparence', light: 'Clair', dark: 'Sombre', system: 'Système',
@@ -162,7 +162,7 @@ export const messages = {
       similarity: 'Profile similarity', hint: 'The score helps you decide, it is not a verdict.',
       bestCandidates: 'Best candidates (AI)', noCandidates: 'No resume to compare.',
       down: 'The AI service is unavailable right now.', noCv: 'No resume found: add your resume to get a score.',
-      uuid: 'The AI score needs a numeric ID (not available with Keycloak yet).',
+      uuid: 'The AI score needs a valid student ID: please sign in again.',
     },
     profile: {
       title: 'Profile & settings', language: 'Language', theme: 'Appearance', light: 'Light', dark: 'Dark', system: 'System',

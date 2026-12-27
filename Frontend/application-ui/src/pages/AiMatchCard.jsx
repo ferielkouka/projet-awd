@@ -3,14 +3,14 @@ import { aiApi } from '../api/services'
 import { useAsync } from '../api/useAsync'
 import { useAuth } from '../auth/AuthProvider'
 import { useI18n } from '../i18n/I18nProvider'
-import { AiNotice, ScoreBar, SkillChips, isNumericId } from '../components/ai'
+import { AiNotice, ScoreBar, SkillChips, isStudentId } from '../components/ai'
 import { Loader } from '../components/ui'
 
 // Carte "Compatibilité IA" sur le détail d'une offre (étudiant connecté)
 export default function AiMatchCard({ offerId }) {
   const { user } = useAuth()
   const { t } = useI18n()
-  const numeric = isNumericId(user.id)
+  const numeric = isStudentId(user.id)
   const match = useAsync(() => (numeric ? aiApi.match(user.id, offerId) : Promise.resolve(null)), [user.id, offerId, numeric])
 
   return (

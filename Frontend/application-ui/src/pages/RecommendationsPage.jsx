@@ -5,14 +5,14 @@ import { useAsync } from '../api/useAsync'
 import { useAuth } from '../auth/AuthProvider'
 import { useI18n } from '../i18n/I18nProvider'
 import OfferArt from '../components/OfferArt'
-import { AiNotice, ScoreBar, SkillChips, isNumericId } from '../components/ai'
+import { AiNotice, ScoreBar, SkillChips, isStudentId } from '../components/ai'
 import { EmptyState, Loader } from '../components/ui'
 
 // Recommandations IA d'un étudiant : offres triées par score + analyse de son CV
 export default function RecommendationsPage() {
   const { user } = useAuth()
   const { t } = useI18n()
-  const numeric = isNumericId(user.id)
+  const numeric = isStudentId(user.id)
 
   return (
     <div className="page">
