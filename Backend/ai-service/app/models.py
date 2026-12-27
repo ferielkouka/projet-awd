@@ -8,7 +8,7 @@ class Recommendation(Base):
     """Une offre recommandee a un etudiant, avec son score et la raison (score explicable)."""
     __tablename__ = "recommendation"
     id = Column(Integer, primary_key=True)
-    student_id = Column(Integer, index=True)
+    student_id = Column(String(64), index=True)   # id Keycloak (UUID)
     offer_id = Column(Integer)
     compatibility_score = Column(Float)
     reason = Column(String(500))
