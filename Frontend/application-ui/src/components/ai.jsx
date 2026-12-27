@@ -2,8 +2,11 @@ import { Sparkles } from 'lucide-react'
 import { useI18n } from '../i18n/I18nProvider'
 import { useErrorText } from './ui'
 
-// L'ai-service attend des identifiants numériques (un UUID Keycloak ne marche pas encore).
+// Identifiant d'entreprise : un nombre (company-service).
 export const isNumericId = (id) => /^\d+$/.test(String(id ?? ''))
+
+// Identifiant d'étudiant accepté par l'ai-service : UUID Keycloak (ou id numérique en mode démo).
+export const isStudentId = (id) => /^[A-Za-z0-9-]{1,64}$/.test(String(id ?? ''))
 
 // Barre de score 0-100 : rouge < 40, orange < 70, vert sinon.
 export function ScoreBar({ score }) {
