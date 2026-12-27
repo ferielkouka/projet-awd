@@ -51,6 +51,17 @@ services:
     image: ${DOCKERHUB_USER:-studhire}/eureka-server:1.0
     ports: ["8761:8761"]
 
+  api-gateway:
+    build: ./Backend/api-gateway
+    image: ${DOCKERHUB_USER:-studhire}/api-gateway:1.0
+    # point d'entree unique ; Keycloak utilise 8080 dans son conteneur mais 8180 sur le PC : pas de conflit
+    ports: ["8080:8080"]
+    depends_on:
+      eureka-server: { condition: service_started }
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka
+      FRONT_URL: http://localhost:5173
+
   interview-service:
     build: ./Backend/interview-service
     image: ${DOCKERHUB_USER:-studhire}/interview-service:1.0

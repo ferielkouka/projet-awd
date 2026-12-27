@@ -46,7 +46,7 @@ Mini-projet du module **Architecture Web Distribuée (AWD)** – 2026/2027.
 
 | Composant | Rôle | Port |
 |---|---|---|
-| API Gateway (Spring Cloud Gateway) | Point d'entrée unique, routage, vérification JWT | 8080 |
+| API Gateway (Spring Cloud Gateway) | Point d'entrée unique : routage `lb://` via Eureka, CORS, transmet le JWT (chaque service le vérifie) | 8080 |
 | Eureka Server | Annuaire des services | 8761 |
 | Config Server | Configuration centralisée | 8888 |
 | Keycloak | Authentification, rôles, jetons JWT | 8180 |
@@ -98,5 +98,9 @@ Tout lancer avec Docker (après `mvn clean install` dans chaque service) :
 ```bash
 docker compose up -d --build
 ```
+
+Le front passe par la Gateway : dans `Frontend/application-ui/.env.local`, mettre `GATEWAY_URL=http://localhost:8080`
+(Vite redirige alors tous les `/api/...` vers la Gateway). Toutes les API sont aussi joignables directement sur
+`http://localhost:8080/api/...` (voir `Documentation/Services/api-gateway.md`).
 
 Documentation Swagger de chaque service : `http://localhost:<port>/swagger-ui.html`
