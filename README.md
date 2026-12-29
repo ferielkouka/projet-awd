@@ -104,3 +104,4 @@ Le front passe par la Gateway : dans `Frontend/application-ui/.env.local`, mettr
 `http://localhost:8080/api/...` (voir `Documentation/Services/api-gateway.md`).
 
 Documentation Swagger de chaque service : `http://localhost:<port>/swagger-ui.html`
+Swagger regroupé des 7 services (liste pour choisir le service) : `http://localhost:8080/swagger-ui.html`

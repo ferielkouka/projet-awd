@@ -5,7 +5,7 @@ au lieu de connaître le port de chaque microservice.
 
 ## Technologies
 
-Spring Boot 3.5 · Spring Cloud Gateway (WebFlux, réactif) · Eureka Client · Actuator
+Spring Boot 3.5 · Spring Cloud Gateway (WebFlux, réactif) · Eureka Client · Actuator · springdoc-openapi (Swagger UI)
 
 ## Fonctionnement
 
@@ -35,12 +35,25 @@ Chemin inconnu → 404. Service arrêté → 503.
 CORS global autorisé pour le front `http://localhost:5173` (variable `FRONT_URL`), méthodes GET/POST/PUT/PATCH/DELETE/OPTIONS.
 Le filtre `DedupeResponseHeader` évite les doublons quand un service renvoie déjà ses propres headers CORS.
 
+## Swagger regroupé
+
+Un seul Swagger pour les 7 services : **`http://localhost:8080/swagger-ui.html`**, liste « Select a definition »
+en haut à droite pour choisir le service.
+
+- La Gateway relaie la spec de chaque service : `/<service>/v3/api-docs` → `lb://<SERVICE>/v3/api-docs`
+  (ex. `/interview-service/v3/api-docs`), routes déclarées dans `swagger/SwaggerDocsRoutes.java`.
+- Au passage, la spec est corrigée **dans la Gateway seulement** (les services ne changent pas) :
+  - `servers` = `http://localhost:8080` (variable `GATEWAY_PUBLIC_URL`), donc « Try it out » passe par la Gateway ;
+  - si un service ne déclare pas de schéma de sécurité (company-service, ai-service), un schéma Bearer JWT est ajouté.
+- « Authorize » : coller le token Keycloak (sans `Bearer `), il est gardé quand on change de service (`persist-authorization`).
+
 ## Configuration
 
 | Variable | Défaut |
 |---|---|
 | `EUREKA_URL` | `http://localhost:8761/eureka` |
 | `FRONT_URL` | `http://localhost:5173` |
+| `GATEWAY_PUBLIC_URL` | `http://localhost:8080` (URL mise dans les specs Swagger) |
 
 Routes visibles sur `http://localhost:8080/actuator/gateway/routes`. Les logs `ReactiveLoadBalancerClientFilter`
 (niveau TRACE) montrent l'instance choisie à chaque requête.
@@ -67,3 +80,7 @@ Front : `GATEWAY_URL=http://localhost:8080` dans `Frontend/application-ui/.env.l
 | `GET /api/companies` (admin), `GET /api/applications` (admin) | 200 |
 | Pré-requête CORS `OPTIONS` depuis `http://localhost:5173` | 200 + headers CORS |
 | Front React (offres, recommandations IA, entretiens) via la Gateway | OK |
+
+Swagger regroupé (29/12/2026) : la liste montre les 7 services ; specs servies avec `servers = http://localhost:8080` ;
+avec un token recruteur, `GET /api/offers` 200 et `GET /api/interviews` 200 depuis le Swagger de la Gateway
+(capture `11-swagger-gateway.png`).
