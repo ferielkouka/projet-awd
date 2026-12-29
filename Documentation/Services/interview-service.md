@@ -126,6 +126,7 @@ Base URL (via API Gateway) : `http://localhost:8080/api/interviews`
 
 - Un entretien est créé **uniquement si la candidature est ACCEPTÉE** (vérification par OpenFeign). `studentId` et `companyId` sont repris de la réponse s'ils ne sont pas fournis.
 - `lieu` est obligatoire si `type = PRESENTIEL`, `lienVisio` est obligatoire si `type = EN_LIGNE`.
+- En modification, la candidature ne peut pas changer (409) ; `studentId` et `companyId` absents de la requête gardent leur valeur.
 - Transitions de statut : `PLANIFIE → REALISE` ou `PLANIFIE → ANNULE` (pas de retour en arrière).
 - Un feedback n'est possible que si `statut = REALISE`, et un seul par entretien.
 
