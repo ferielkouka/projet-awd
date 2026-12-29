@@ -65,7 +65,20 @@ public class InterviewService {
             throw new BusinessException("Impossible de modifier un entretien " + interview.getStatut());
         }
         verifierLieu(request);
+        // La candidature ne change pas : elle a ete verifiee (ACCEPTEE) a la creation
+        if (!interview.getApplicationId().equals(request.getApplicationId())) {
+            throw new BusinessException("Impossible de changer la candidature d'un entretien (creer un nouvel entretien)");
+        }
+        // studentId / companyId absents de la requete : on garde les valeurs existantes
+        String studentId = interview.getStudentId();
+        Long companyId = interview.getCompanyId();
         remplir(interview, request);
+        if (request.getStudentId() == null || request.getStudentId().isBlank()) {
+            interview.setStudentId(studentId);
+        }
+        if (request.getCompanyId() == null) {
+            interview.setCompanyId(companyId);
+        }
         return toResponse(interviewRepository.save(interview));
     }
 
